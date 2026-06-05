@@ -25,6 +25,7 @@ class CloudModelConfig:
     max_depth: int = 6
     learning_rate: float = 0.1
     n_estimators: int = 200
+    device: str = "cpu"
 
 
 @dataclass
@@ -80,6 +81,7 @@ class Config:
                     max_depth=xgb_raw.get("max_depth", 6),
                     learning_rate=xgb_raw.get("learning_rate", 0.1),
                     n_estimators=xgb_raw.get("n_estimators", 200),
+                    device=xgb_raw.get("device", "cpu"),
                 ),
                 random_forest=CloudModelConfig(
                     max_depth=rf_raw.get("max_depth", 6),

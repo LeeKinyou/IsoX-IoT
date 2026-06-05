@@ -27,35 +27,29 @@ class DatasetAdapter(ABC):
 class WSNDSAdapter(DatasetAdapter):
     """WSN-DS dataset adapter."""
 
-    FEATURES = [
-        "id", "timestamp", "packet_length", "packet_type",
-        "hop_count", "next_hop", "energy_remaining",
-        "rssi", "seq_num", "src_node", "dst_node",
-        "flag", "payload", "delay", "throughput",
-        "pdr", "energy_consumption", "distance",
-    ]
+    LABEL = "Attack type"
 
-    LABEL = "attack_type"
-
-    ATTACK_TYPES = {
-        "Normal": 0,
-        "Blackhole": 1,
-        "Grayhole": 2,
-        "Flooding": 3,
-        "Scheduling": 4,
-    }
+    def __init__(self):
+        self._columns: list[str] | None = None
 
     def load(self, path: str) -> pd.DataFrame:
         csv_path = Path(path)
         if not csv_path.exists():
             raise DatasetLoadError(f"Dataset file not found: {path}")
-        return pd.read_csv(csv_path)
+        df = pd.read_csv(csv_path)
+        # Strip whitespace from column names
+        df.columns = [c.strip() for c in df.columns]
+        self._columns = list(df.columns)
+        return df
 
     def get_features(self) -> list[str]:
-        return list(self.FEATURES)
+        if self._columns is None:
+            return []
+        label = self.get_label_column()
+        return [c for c in self._columns if c != label]
 
     def get_label_column(self) -> str:
-        return self.LABEL
+        return "Attack type"
 
 
 class NBaIoTAdapter(DatasetAdapter):
