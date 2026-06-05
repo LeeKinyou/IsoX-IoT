@@ -19,7 +19,7 @@ def plot_feature_importance(
     top_n: int = 20,
 ) -> Path:
     """Feature importance bar chart (horizontal)."""
-    top = importance.head(top_n).sort_values()
+    top = importance.nlargest(top_n).sort_values()
     fig, ax = plt.subplots(figsize=(8, max(6, top_n * 0.35)))
     ax.barh(range(len(top)), top.values, color="0.4", edgecolor="0.2")
     ax.set_yticks(range(len(top)))
@@ -62,15 +62,17 @@ def plot_tsne_2d(
     """t-SNE 2D visualization (with sampling for speed)."""
     if len(X) > sample_size:
         idx = np.random.choice(len(X), sample_size, replace=False)
-        X, y = X[idx], y[idx]
+        X_sample, y_sample = X[idx], y[idx]
+    else:
+        X_sample, y_sample = X, y
 
     tsne = TSNE(n_components=2, random_state=42, perplexity=30)
-    X_tsne = tsne.fit_transform(X)
+    X_tsne = tsne.fit_transform(X_sample)
 
     fig, ax = plt.subplots(figsize=(8, 6))
     grays = np.linspace(0.1, 0.8, len(class_names))
     for i, (label, gray) in enumerate(zip(class_names, grays)):
-        mask = y == i
+        mask = y_sample == i
         ax.scatter(X_tsne[mask, 0], X_tsne[mask, 1],
                    c=str(gray), label=label, s=10, alpha=0.6)
     ax.set_xlabel("t-SNE 1")

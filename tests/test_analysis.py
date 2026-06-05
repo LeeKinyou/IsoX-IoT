@@ -142,3 +142,47 @@ def test_pca_visualization_creates_chart(tmp_path, monkeypatch):
     y = np.array([0] * 100 + [1] * 100)
     path = plot_pca_2d(X, y, ["Normal", "Attack"], "test_pca")
     assert path.exists()
+
+
+def test_tsne_visualization_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.feature import plot_tsne_2d
+    setup_style()
+
+    X = np.random.rand(200, 10)
+    y = np.array([0] * 100 + [1] * 100)
+    path = plot_tsne_2d(X, y, ["Normal", "Attack"], "test_tsne")
+    assert path.exists()
+    assert path.suffix == ".png"
+
+
+def test_tsne_visualization_with_sampling(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.feature import plot_tsne_2d
+    setup_style()
+
+    X = np.random.rand(200, 10)
+    y = np.array([0] * 100 + [1] * 100)
+    path = plot_tsne_2d(X, y, ["Normal", "Attack"], "test_tsne_sample",
+                        sample_size=100)
+    assert path.exists()
+
+
+def test_feature_generate_all_creates_charts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.feature import generate_all
+
+    X = np.random.rand(200, 10)
+    y = np.array([0] * 100 + [1] * 100)
+    importance = pd.Series([0.3, 0.2, 0.15, 0.1, 0.05,
+                            0.05, 0.05, 0.04, 0.03, 0.03],
+                           index=[f"f{i}" for i in range(10)])
+    class_names = ["Normal", "Attack"]
+
+    paths = generate_all(X, y, importance, class_names)
+    assert len(paths) == 3
+    for p in paths:
+        assert p.exists()
+        assert p.suffix == ".png"
