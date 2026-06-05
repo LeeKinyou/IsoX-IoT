@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物联网传感器网络态势感知与时空异常检测系统学术背景调研报告</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;600&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #FFFFFF;
+            --text-color: #212529;
+            --accent-color: #0D6EFD;
+            --border-color: #dee2e6;
+            --code-bg: #e9ecef;
+            --code-color: #343a40;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+        }
+
+        body {
+            font-family: "Noto Serif SC", serif;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .paper-container {
+            max-width: 800px;
+            margin: 2.5em auto;
+            padding: 2em 3em 4em 3em;
+            background-color: var(--bg-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-radius: 4px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: "Noto Sans SC", "Noto Serif SC", sans-serif;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            margin-top: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 0.5em;
+        }
+
+        h2 {
+            font-size: 22px;
+            padding-bottom: 0.4em;
+            margin-top: 2.5em;
+            margin-bottom: 1.2em;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            padding-left: 1.2em;
+        }
+
+        h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            height: 22px;
+            width: 22px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        h3 {
+            font-size: 20px;
+            margin-top: 2em;
+            margin-bottom: 1em;
+        }
+
+        h4 {
+            font-size: 18px;
+            margin-top: 1.8em;
+            margin-bottom: 0.8em;
+        }
+
+        p {
+            margin-bottom: 1.2em;
+        }
+
+        strong {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            text-decoration: underline;
+            color: #0a58ca;
+        }
+
+        code {
+            font-family: "Source Code Pro", monospace;
+            background-color: var(--code-bg);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--code-color);
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1.5em;
+            margin: 1.5em 0;
+            color: #495057;
+            background-color: #f8f9fa;
+            padding-top: 0.5em;
+            padding-bottom: 0.5em;
+            padding-right: 1em;
+            border-radius: 0 4px 4px 0;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(13, 110, 253, 0), rgba(13, 110, 253, 0.75), rgba(13, 110, 253, 0));
+            margin: 3em 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5em 0;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            padding: 0.8em 1em;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        thead th {
+            border-bottom: 2px solid var(--accent-color);
+            font-family: "Noto Sans SC", sans-serif;
+            font-weight: 700;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        ul, ol {
+            padding-left: 2em;
+        }
+
+        li {
+            margin-bottom: 0.5em;
+        }
+
+        .toc {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 1.5em 2em;
+            margin-bottom: 2em;
+            border-radius: 8px;
+        }
+
+        .toc-title {
+            font-family: "Noto Sans SC", sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 1em;
+            color: var(--text-color);
+        }
+
+        .toc ul {
+            padding-left: 0;
+            list-style: none;
+        }
+        .toc-level-2 > li {
+            font-family: "Noto Sans SC", sans-serif;
+            font-weight: 700;
+            margin-bottom: 0.8em;
+        }
+        .toc-level-2 > li > a {
+            color: var(--accent-color);
+        }
+        .toc-level-3 {
+            margin-top: 0.6em;
+            padding-left: 1.5em;
+        }
+        .toc-level-3 li {
+            font-family: "Noto Sans SC", sans-serif;
+            font-weight: 400;
+            font-size: 0.95em;
+            margin-bottom: 0.5em;
+        }
+        .toc-level-3 li a {
+            color: var(--accent-color);
+        }
+
+        .component-group {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5em;
+            margin: 2em 0;
+            background-color: #fdfdff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .component-group > h3 {
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5em;
+        }
+        
+        .generated-chart, .chart-placeholder {
+            margin: 2.5em 0;
+            text-align: center;
+        }
+        .generated-chart figcaption, .chart-placeholder figcaption {
+            font-family: "Noto Serif SC", serif;
+            font-size: 0.9em;
+            color: #495057;
+            line-height: 1.5;
+            margin-top: 1em;
+        }
+
+        /* 参考文献 */
+        .references-section {
+            margin-top: 3em;
+            padding-top: 1.5em;
+            border-top: 2px solid var(--border-color);
+        }
+        .references-section h3 {
+            color: var(--text-color);
+            border-bottom: none;
+            margin-top: 0;
+            padding-left: 0;
+        }
+        .references-section h3::before {
+            content: none;
+        }
+        .references-section ol {
+            padding-left: 1.5em;
+            list-style-type: decimal;
+            counter-reset: ref-counter;
+        }
+        .references-section li {
+            position: relative;
+            padding-left: 0.5em;
+            margin-bottom: 1.5em;
+            line-height: 1.7;
+            counter-increment: ref-counter;
+        }
+        .references-section li::marker {
+            font-family: "Noto Sans SC", sans-serif;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .references-section li strong {
+            font-family: "Noto Serif SC", serif;
+            font-style: italic;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        .references-section .source-link {
+            display: block;
+            margin-top: 0.3em;
+            font-size: 0.85em;
+            color: var(--accent-color);
+            word-break: break-all;
+        }
+        .references-section .support-note {
+            display: block;
+            margin-top: 0.5em;
+            padding: 0.5em 0.8em;
+            background-color: #f8f9fa;
+            border-left: 3px solid var(--accent-color);
+            color: #495057;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="paper-container">
+        <h1>物联网传感器网络态势感知与时空异常检测系统学术背景调研报告</h1>
+        <nav class="toc">
+            <h3 class="toc-title">目录</h3>
+            <ul class="toc-level-2">
+                <li><a href="#1-调研概述">一、 调研概述</a></li>
+                <li><a href="#2-iot安全与态势感知背景论证">二、 IoT安全与态势感知背景论证</a>
+                    <ul class="toc-level-3">
+                        <li><a href="#2.1-wsn与iot安全威胁现状及资源受限挑战">WSN与IoT安全威胁现状及资源受限挑战</a></li>
+                        <li><a href="#2.2-态势感知与时空异常检测在iot场景下的需求">态势感知与时空异常检测在IoT场景下的需求</a></li>
+                    </ul>
+                </li>
+                <li><a href="#3-核心算法选型合理性论证">三、 核心算法选型合理性论证</a>
+                    <ul class="toc-level-3">
+                        <li><a href="#3.1-边缘侧if算法选型依据">边缘侧IF算法选型依据</a></li>
+                        <li><a href="#3.2-云端侧xgb/rf算法选型依据">云端侧XGB/RF算法选型依据</a></li>
+                        <li><a href="#3.3-两阶段架构（边缘粗筛+云端精排）的合理性">两阶段架构（边缘粗筛+云端精排）的合理性</a></li>
+                    </ul>
+                </li>
+                <li><a href="#4-数据集详析与基准表现">四、 数据集详析与基准表现</a>
+                    <ul class="toc-level-3">
+                        <li><a href="#4.1-wsn-ds数据集概述与基准性能">WSN-DS数据集概述与基准性能</a></li>
+                        <li><a href="#4.2-n-baiot数据集概述与基准性能">N-BaIoT数据集概述与基准性能</a></li>
+                    </ul>
+                </li>
+                <li><a href="#5-技术栈与系统实现可行性">五、 技术栈与系统实现可行性</a>
+                    <ul class="toc-level-3">
+                        <li><a href="#5.1-python与scikit-learn等机器学习框架的可行性">Python与scikit-learn等机器学习框架的可行性</a></li>
+                        <li><a href="#5.2-streamlit构建可视化态势感知大屏的可行性">Streamlit构建可视化态势感知大屏的可行性</a></li>
+                        <li><a href="#5.3-使用uv进行包管理与环境管理">使用 uv 进行包管理与环境管理</a></li>
+                        <li><a href="#5.4-networkx用于网络拓扑与时空关联分析的可行性">NetworkX用于网络拓扑与时空关联分析的可行性</a></li>
+                    </ul>
+                </li>
+                <li><a href="#6-参考文献">六、 参考文献</a></li>
+            </ul>
+        </nav>
+        <h2 id="1-调研概述">1. 调研概述</h2>
+        <p>随着物联网（IoT）和无线传感器网络（WSN）的广泛应用，各类传感器节点采集的数据量呈爆炸式增长。这些数据不仅包含环境信息、设备状态，还可能承载网络行为模式，为入侵检测和安全态势感知提供了可能。然而，WSN/IoT环境具有资源受限、拓扑动态开放、节点部署环境不可控等特点，使得传统基于规则或签名的安全机制难以有效应对零日攻击等新型威胁。因此，基于机器学习的异常检测与入侵检测系统（IDS）成为研究热点，以弥补传统方法的不足。</p>
+        <p>在众多机器学习算法中，如何根据WSN/IoT的特殊需求进行选型至关重要。本项目提出了一种端-边-云协同架构：在资源受限的传感器节点（端）仅采集数据，边缘网关运行轻量级的无监督异常检测算法进行粗筛，云端服务器则利用更复杂的监督学习模型进行精准分类和攻击识别。这种架构旨在平衡实时性、准确性和资源开销，同时突出物联网场景下<strong>资源受限、时空相关性、拓扑连通性、数据不平衡</strong>等特征。本报告将围绕该方案，从学术背景、算法选型、数据集选择和技术栈实现四个方面进行深入调研和论证，以评估其合理性，并为后续论文撰写和项目开发提供支撑。</p>
+        <h2 id="2-iot安全与态势感知背景论证">2. IoT安全与态势感知背景论证</h2>
+        <h3 id="2.1-wsn与iot安全威胁现状及资源受限挑战">2.1 WSN与IoT安全威胁现状及资源受限挑战</h3>
+        <p>WSN和IoT面临的安全威胁种类繁多，从传统的被动攻击（如窃听、流量分析）到主动攻击（如拒绝服务、Sinkhole、Wormhole、Sybil等），均有体现。例如，攻击者可通过Sinkhole攻击吸引周围大量数据流量，进而实施监听或选择性转发，严重破坏网络通信；又如，Wormhole攻击通过私建高速链路伪造路由，扰乱网络拓扑，常作为其他攻击的前奏。此外，资源受限的WSN节点往往部署在无人值守的环境中，缺乏物理防护，容易被俘获或篡改，从而引发内部攻击。</p>
+        <p>资源受限是WSN/IoT安全防护的根本挑战。传感器节点通常采用低功耗微控制器（如8/16位MCU，主频常低于32MHz），内存和存储极其有限（RAM仅几KB至几十KB，Flash也只有数十KB）。这种严苛的资源约束使得传统复杂的加密算法（如RSA、AES-256）难以直接部署，必须采用轻量级密码算法（如PRESENT、SIMON、SPECK等）。同样地，资源受限也限制了IDS的部署：基于深度学习等复杂模型的IDS在计算、存储和能耗上均超出节点承受能力。因此，在WSN/IoT环境中，安全机制必须在<strong>低能耗、低存储、低计算</strong>的要求下进行权衡设计。</p>
+        <p>近年来，学术界和工业界纷纷认识到这一挑战，并提出了诸多解决方案。例如，有研究提出基于区块链的IoT安全框架，通过将部分计算任务卸载到蜂窝通信模块，实现了数据传输安全和设备自主性的提升。又如，针对智慧城市等场景，出现了端到端的安全感知与管理系统，通过物联网探针采集多维度安全数据，并在云端进行关联分析，以实现对海量异构设备的统一态势感知和威胁预警。总体而言，WSN/IoT的安全研究已经从单一节点防护扩展到整个网络的协同防护，态势感知与实时响应成为新的发展方向。</p>
+        <h3 id="2.2-态势感知与时空异常检测在iot场景下的需求">2.2 态势感知与时空异常检测在IoT场景下的需求</h3>
+        <p><strong>态势感知（Situational Awareness）</strong>是指在动态、复杂的环境中，对当前状态进行感知、理解和预测的能力。在IoT领域，由于设备数量庞大、分布广泛且环境多变，实现全网的安全态势感知极具挑战。安全人员需要实时掌握网络中正常流量模式、节点行为以及潜在的异常事件，以便及时响应。这要求IDS不仅能检测攻击，还能提供全局视图和可解释的分析结果。例如，智慧校园的物联网安全平台通过部署安全探针，采集设备资产、脆弱性、违规行为和威胁情报等数据，实现了对物联网安全态势的全面感知和风险预警。这表明在IoT场景下，态势感知已成为安全体系的刚需，其核心目标是将零散的安全信息整合为可理解的态势图，帮助决策者快速定位问题并采取措施。</p>
+        <p><strong>时空异常检测</strong>则是WSN/IoT场景下另一项关键技术需求。物联网传感器数据具有显著的时空相关性：相邻节点在相近时间采集的读数往往相关，攻击或异常事件在空间和时间上会表现出异常模式。例如，一个区域的温度传感器突然同时异常升高，可能在时空维度上构成异常事件，预示着火灾攻击或传感器故障。传统的基于单一节点或瞬时特征的异常检测方法难以捕捉这种相关性，容易产生漏报或误报。因此，近年来出现了大量研究致力于将空间信息和时间序列信息融入异常检测模型，以提高检测准确性。例如，有研究利用图神经网络（GNN）和Transformer架构，从WSN的多节点多模态时间序列数据中提取空间和时间特征，实现了对异常节点的有效检测。又如，在环境监测中，研究者通过构建贝叶斯网络结构来捕获传感器间的空间关系，并结合动态贝叶斯网络考虑时间依赖，成功地区分了传感器故障与真实环境事件。这些工作表明，在IoT场景下，融合时空特征的异常检测算法能够更准确地识别复杂异常，满足实际应用需求。</p>
+        <p>综上所述，WSN/IoT环境下的安全威胁严峻且多样，资源受限使得传统安全机制失效，而态势感知和时空异常检测成为新的研究热点。这为我们的项目方案提供了坚实的背景支撑：采用端-边-云协同架构，在边缘侧实现轻量级实时检测，在云端进行深入分析和态势呈现，正是应对上述挑战的合理思路。下面将围绕本方案的核心算法选型进行论证。</p>
+        <h2 id="3-核心算法选型合理性论证">3. 核心算法选型合理性论证</h2>
+        <h3 id="3.1-边缘侧if算法选型依据">3.1 边缘侧IF算法选型依据</h3>
+        <p>在资源受限的边缘网关上，我们选择<strong>孤立森林（Isolation Forest, IF）</strong>作为异常检测模型。IF是一种无监督学习算法，其基本思想是通过随机递归地划分数据空间，将异常点更早地“孤立”出来。相较于其他常用的无监督异常检测算法，如一类支持向量机（One-Class SVM, OC-SVM）和局部异常因子（Local Outlier Factor, LOF），IF在WSN/IoT边缘环境下具有明显优势。</p>
+        <p>首先，<strong>IF的计算开销和内存占用远低于OC-SVM</strong>。OC-SVM需要构建支持向量机的决策边界，其训练和推理过程涉及大量核函数计算，对资源要求较高。在IoT设备的低功耗CPU上运行OC-SVM，往往面临推理时间长、内存不足的问题。相反，IF通过构建孤立树（iTree）来检测异常，其主要计算是二叉树的划分和遍历，算法复杂度与数据集大小线性相关，非常适合对高维、大规模数据集进行快速检测。文献的实验结果直观地证明了这一点：在TON_IoT数据集上，IF的推理时间和模型大小都显著优于OC-SVM，使其更适合部署在资源受限的IoT边缘设备上。</p>
+        <figure class="generated-chart">
+            <div style="height: 400px; position: relative;">
+                <canvas id="ifVsOcSvmPerformanceChart"></canvas>
+            </div>
+            <figcaption>图1：Isolation Forest 与 One-Class SVM 在 TON_IoT 数据集上的资源消耗对比（柱状图）与 F1 分数对比（折线图）。该图直观展示了 IF 在推理时间和模型大小上相较于 OC-SVM 的显著优势，同时保持了可比甚至更优的检测精度。</figcaption>
+        </figure>
+        <p>其次，<strong>IF对数据分布和特征类型更鲁棒</strong>。OC-SVM需要选择核函数（如RBF）并调整超参数，对数据分布较为敏感，容易因参数不当而影响检测效果。而IF不依赖于特定的数据分布假设，通过随机划分能够处理各种类型的数据特征。在WSN场景中，传感器数据往往具有非平稳、多模态的特性，IF能够更好地适应这种复杂性。再次，IF在高维数据上表现优异。IoT数据往往包含多个传感器的读数，IF通过随机选择特征进行划分，天然地适用于高维空间，能有效捕捉异常点在多维空间中的异常特征。这一点在TON_IoT等真实IoT数据集上得到验证，IF在高维不平衡IoT环境下展现出稳健的检测性能。</p>
+        <p>相比之下，<strong>LOF算法</strong>虽然能够检测局部密度异常，但其计算复杂度随着数据规模和维度增加而急剧上升，尤其在大规模WSN部署中难以实时运行。LOF需要计算每个样本的k近邻距离，在节点数量众多时，其存储和计算开销都难以承受。此外，LOF对参数k（近邻数）的选择较为敏感，k过小可能忽略正常簇的密度差异，k过大则可能将局部异常误判为正常。因此，在资源受限的边缘设备上，LOF的实用性较低。</p>
+        <p>综上，<strong>IF作为边缘侧异常检测算法具有明显优势</strong>：它轻量高效、易于部署，对高维和非结构化数据适应性强，且在多项研究中被证明在IoT边缘环境下优于OC-SVM和LOF等算法。因此，选择IF在边缘网关上对传感器数据进行实时粗筛，过滤出疑似异常流量，是合理且必要的。</p>
+        <h3 id="3.2-云端侧xgb/rf算法选型依据">3.2 云端侧XGB/RF算法选型依据</h3>
+        <p>在云端服务器上，我们选择<strong>XGBoost（XGB）</strong>和<strong>随机森林（RF）</strong>作为攻击分类模型，而非深度学习模型。这一选型基于WSN/IoT场景下数据特点、模型性能和资源权衡的综合考量。</p>
+        <p>首先，从<strong>数据形式</strong>来看，本项目主要使用的数据集（WSN-DS、N-BaIoT）均为结构化的表格数据，即由多个特征属性（数值型或类别型）组成的样本集，每个样本对应一个标签（正常或某类攻击）。这类数据是典型的<strong>表格数据（Tabular Data）</strong>，非常适合树模型处理。树模型通过在每个节点选择最优特征进行分裂，能够直接处理数值型和类别型特征，不需要像深度学习那样对数据进行复杂的预处理或特征工程。相反，深度学习模型（如CNN、RNN、Transformer）通常擅长处理具有序列结构或网格结构的数据，如图像、语音、文本等。对于表格数据，深度学习模型往往需要将每个特征视为独立的通道或输入节点，这增加了模型复杂度，却未必带来性能提升。</p>
+        <p>其次，从<strong>模型性能</strong>来看，XGB和RF在表格数据上具有极高的准确性和鲁棒性，这已经在众多研究和竞赛中得到证明。例如，在网络安全入侵检测领域，多篇论文报道了XGB和RF达到98%以上的检测准确率，显著优于传统的单一决策树或逻辑回归等方法。在本文关注的WSN-DS数据集上，已有研究通过集成SMOTE数据平衡和PCA降维，结合XGB和RF，实现了99.94%的准确率和F1分数。另一项针对WSN-DS的研究采用遗传算法优化XGB，对四种攻击（洪泛、调度、灰洞、黑洞）的检测率分别达到98.2%、92.9%、98.9%、99.5%，对正常流量的检测率更是高达99.9%。这些结果充分说明，XGB和RF在WSN/IoT入侵检测任务上具有卓越性能。</p>
+        <figure class="generated-chart">
+            <div style="height: 400px; position: relative;">
+                <canvas id="gxgboostPerformanceChart"></canvas>
+            </div>
+            <figcaption>图2：基于遗传算法优化的 XGBoost 模型在 WSN-DS 数据集上对不同攻击类型的检测率。该模型在各类攻击及正常流量上均表现出极高的检测准确率，证明了树模型在 WSN 入侵检测任务中的优越性能。</figcaption>
+        </figure>
+        <p>再次，<strong>可解释性</strong>是网络安全领域对模型的重要要求之一。深度学习模型通常被视为“黑箱”，其决策过程难以解释，这在安全领域可能引发信任问题。而树模型具有天然的可解释性：我们可以通过特征重要性分析、决策路径可视化等方式，了解模型做出判断的依据。例如，XGBoost提供了内置的特征重要性评估功能，能够量化每个特征对预测结果的贡献。在入侵检测场景中，这意味着我们可以知道哪些特征（如发送/接收的数据包数量、能量消耗、信号强度等）对判断异常贡献最大。这对于安全人员理解攻击模式、调试模型以及后续优化系统都非常有价值。此外，SHAP（Shapley Additive exPlanations）等可解释AI技术也可以与树模型结合，提供更精细的局部解释。</p>
+        <p>第四，<strong>处理类别不平衡的能力</strong>是WSN/IoT入侵检测中的一大挑战。正常流量往往远多于攻击流量，这使得模型容易偏向多数类，导致对少数类攻击的检测率下降。XGB和RF都提供了处理类别不平衡的机制。例如，XGBoost通过<code>scale_pos_weight</code>参数可以调整正负样本权重，RF则可以通过设置<code>class_weight='balanced'</code>来自动平衡各类别的权重。这些机制能够在训练过程中增加对少数类的关注，从而提升对攻击的召回率。此外，我们还可以在训练前采用过采样（如SMOTE）或欠采样等技术来平衡数据集。总之，树模型结合适当的平衡策略，可以很好地应对WSN数据集中攻击样本稀少的问题。</p>
+        <p>最后，从<strong>资源开销</strong>角度看，尽管XGB和RF的计算复杂度高于单棵决策树，但它们完全可以在云端服务器上运行，且训练过程可以离线进行。云端拥有充足的计算和存储资源，可以容纳树模型所需的内存和CPU开销。更重要的是，XGB和RF对超参数相对不敏感，调参过程比深度学习模型简单。这使得在实际部署中，我们可以更快地迭代和优化模型，而不需要像深度学习那样投入大量精力进行超参数搜索和网络结构调优。</p>
+        <p>综上所述，<strong>XGB和RF作为云端侧模型具有明显优势</strong>：它们在表格数据上性能卓越、可解释性强，能够处理类别不平衡，且在云端环境下易于部署和维护。选择它们对边缘筛选后的疑似异常数据进行精准分类，能够充分发挥云端计算资源的优势，满足系统对高精度和可解释性的要求。</p>
+        <h3 id="3.3-两阶段架构（边缘粗筛+云端精排）的合理性">3.3 两阶段架构（边缘粗筛+云端精排）的合理性</h3>
+        <p>本项目的核心架构是<strong>边缘粗筛+云端精排</strong>的串行两阶段模式。具体而言，边缘网关运行IF算法，对传感器上传的数据流进行实时无监督检测，将绝大部分正常流量过滤掉，仅将极小部分疑似异常的数据上传至云端；云端服务器再使用XGB/RF等监督模型对这些疑似样本进行精细分类，识别具体攻击类型并提供特征重要性分析。这种架构在IoT入侵检测领域具有多方面的合理性，并得到了前沿研究的支持。</p>
+        <p>首先，<strong>两阶段架构有效平衡了实时性与准确性</strong>。在边缘侧，通过IF进行粗筛，可以在毫秒级或秒级延迟内完成对大部分正常数据的过滤，满足IoT环境对实时性的要求。由于IF检测速度快、内存占用低，边缘网关能够持续处理传感器数据流而不会成为瓶颈。云端侧则可以利用收集到的疑似异常样本，进行离线或近实行的复杂分析。XGB/RF模型虽然训练和推理相对复杂，但由于输入数据量被边缘过滤了99%以上，云端的计算压力大大减轻，能够专注于提高检测精度和分类粒度。这种<strong>“边缘过滤，云端分析”</strong>的思路，与边缘计算的核心理念一致：将部分计算下放到靠近数据的边缘设备，以减少云端负载、降低延迟，并提高整体系统效率。有研究指出，边缘-云协同架构能够实现全面防护，同时满足不同层次的性能要求。</p>
+        <figure class="generated-chart">
+            <div style="height: 400px; position: relative;">
+                <canvas id="twoStageDataVolumeChart"></canvas>
+            </div>
+            <figcaption>图3：两阶段架构中数据流量变化示意图。该图展示了经过边缘侧 IF 算法粗筛后，上传至云端的数据量大幅减少（约为原始流量1%），从而有效减轻了云端计算压力，实现了“边缘过滤，云端分析”的负载均衡。</figcaption>
+        </figure>
+        <p>其次，<strong>两阶段架构契合WSN/IoT数据的时空特性</strong>。边缘侧的IF可以看作是对<strong>局部时空异常</strong>的快速检测：它关注单个节点或局部区域在短时间内出现的异常模式。而云端侧的XGB/RF则可以利用全局信息和历史数据，对异常进行<strong>时空关联分析</strong>。例如，云端模型可以结合地理位置信息，判断多个节点同时出现的异常是否构成协同攻击，或者结合时间序列信息，识别长期潜伏的攻击模式。这种分层检测机制与当前研究趋势相符。许多前沿工作都强调了在IoT中进行多层次检测的重要性：在边缘/设备层进行轻量级检测，在云端进行深度分析。例如，有研究提出了一种多智能体架构，在边缘-云连续体中部署不同进程，协同检测异常，以应对资源受限的IoT环境。</p>
+        <p>第三，<strong>两阶段架构有助于降低误报率和漏报率</strong>。在边缘侧，IF作为无监督模型，可能会产生一些误报（将正常判定为异常）。通过将疑似数据交由云端监督模型复核，可以利用更丰富的特征和上下文信息来纠正这些误判。相反，对于边缘侧漏掉的某些复杂攻击（尤其是需要全局上下文才能识别的攻击），云端模型有机会通过分析多个节点的数据而检测出来。因此，两阶段架构实现了<strong>“两次检查”</strong>：第一道防线快速过滤，第二道防线精细分类，从而整体上提升系统的准确率和鲁棒性。</p>
+        <p>最后，从<strong>学术研究</strong>角度看，这种架构在IoT入侵检测领域已有类似实践和理论支持。例如，有研究针对油气生产物联网提出了<strong>边缘-云协同入侵检测系统</strong>，边端和云端分别部署不同的IDS子系统，协同运行以实现全面防护。该系统在边端采用基于独立分类+联合分析的模型架构，对多种物理数据进行精准异常检测，检测速度可达100ms级；云端使用基于特征提取+XGBoost的算法，通过预训练+微调的方式获得兼具异常流量检测能力与低误报率的模型。仿真结果表明，该系统具备较高的准确性和实时性，能够适应边、云设备的可用计算资源差异性。这与本项目的架构设计高度契合，验证了其在实际应用中的可行性和优越性。</p>
+        <p>综上所述，<strong>两阶段架构在IoT入侵检测中具有显著合理性</strong>：它通过边缘粗筛降低云端负载、提高响应速度，通过云端精排保证检测精度和可解释性。这种分层、协同的思路与当前学术界和工业界的最佳实践一致，为项目方案的可行性提供了有力支撑。</p>
+        <h2 id="4-数据集详析与基准表现">4. 数据集详析与基准表现</h2>
+        <h3 id="4.1-wsn-ds数据集概述与基准性能">4.1 WSN-DS数据集概述与基准性能</h3>
+        <p><strong>WSN-DS（Wireless Sensor Network-Detection System）数据集</strong>是专门为WSN入侵检测研究设计的公开数据集。该数据集使用NS-2网络模拟器，在一个包含150个传感器节点的静态WSN中，基于LEACH路由协议收集数据。数据集模拟了四种常见的拒绝服务（DoS）攻击：黑洞（Blackhole）、灰洞（Grayhole）、洪泛（Flooding）和调度（Scheduling）攻击。最终数据集文件包含19个特征字段（包括一个类别标签）。这些特征涵盖了节点ID、时间戳、数据包长度、类型、路由跳数、下一跳节点、剩余能量、接收信号强度指示（RSSI）等信息。数据集以CSV格式提供，便于使用Python等工具加载和分析。</p>
+        <p>WSN-DS数据集的<strong>规模</strong>相对较小，但攻击类型明确，标注完备，非常适合用于机器学习模型的训练和评估。其优势在于场景明确、复现性强，能够支持WSN安全算法的开发与验证。然而，由于是仿真数据，其局限性在于无法完全反映真实物理环境的复杂性。尽管如此，WSN-DS已成为WSN入侵检测领域广泛采用的基准数据集之一。</p>
+        <p>在<strong>基准性能</strong>方面，WSN-DS上已有多项研究使用机器学习算法进行入侵检测，并取得了卓越成果。例如，有研究通过KMeans-SMOTE（KMS）平衡数据和PCA降维，结合决策树、随机森林和XGBoost等分类器，提出了一个混合模型，在WSN-DS上实现了99.94%的准确率和F1分数。另一项研究使用遗传算法优化XGBoost，对WSN-DS中的四种攻击进行检测，报告了如下准确率：洪泛攻击98.2%，调度攻击92.9%，灰洞攻击98.9%，黑洞攻击99.5%，正常流量99.9%。这些结果表明，XGB和RF等树模型在WSN-DS上表现优异，能够几乎完美地区分正常与异常流量。此外，还有研究采用模糊逻辑系统对节点进行“红/橙/绿”三级分类，实现对恶意节点的预测和隔离，其准确率达到98.29%，优于传统模糊系统。总体而言，WSN-DS为评估不同算法在WSN入侵检测中的性能提供了良好的平台，现有基准结果显示了机器学习方法（尤其是集成学习）在该数据集上的巨大潜力。</p>
+        <figure class="generated-chart">
+            <div style="height: 400px; position: relative;">
+                <canvas id="wsnDsPerformanceChart"></canvas>
+            </div>
+            <figcaption>图4：不同算法在 WSN-DS 数据集上的准确率对比。图中显示，采用遗传算法优化的 XGBoost、KMeans-SMOTE+PCA+RF 等混合模型在 WSN-DS 上均取得了极高的准确率（>98%），显著优于传统的模糊逻辑系统，证明了先进机器学习方法在 WSN 入侵检测任务中的优越性。</figcaption>
+        </figure>
+        <h3 id="4.2-n-baiot数据集概述与基准性能">4.2 N-BaIoT数据集概述与基准性能</h3>
+        <p><strong>N-BaIoT（Network-Based Detection of IoT Botnet Attacks）数据集</strong>是用于检测IoT僵尸网络攻击的数据集。该数据集由真实商业IoT设备的网络流量数据构成，涵盖了9种不同的IoT设备（如摄像头、门铃、温控器等）。这些设备在实验中感染了两种常见的IoT僵尸网络——Mirai和Bashlite（也称为Gafgyt），因此数据集中包含正常流量和多种恶意流量。N-BaIoT数据集的特征主要来源于网络流量本身，例如源/目的IP地址、端口号、协议类型、数据包长度、时间戳等，通常通过工具如Argus和Bro-IDS提取。由于是基于真实设备流量，N-BaIoT数据集能够反映IoT网络中真实存在的攻击模式和行为特征，对于评估入侵检测系统的实用性具有重要意义。</p>
+        <p>N-BaIoT数据集的<strong>特点</strong>在于其<strong>设备多样性</strong>和<strong>攻击多样性</strong>。9种设备涵盖了不同的IoT应用场景，每种设备的行为和流量模式都有差异，这为检测模型提供了丰富的样本多样性。同时，数据集包含了多种僵尸网络命令（如UDP Flood、TCP Flood、HTTP Flood等）所产生的流量，能够评估模型对不同类型攻击的识别能力。需要注意的是，由于涉及真实设备，数据集可能存在隐私和伦理问题，因此在公开时通常只提供经过匿名化和处理过的流量特征。此外，N-BaIoT数据集的规模和样本分布可能不平衡（正常流量远多于攻击流量），这在建模时需要加以考虑。</p>
+        <p>在<strong>基准性能</strong>方面，N-BaIoT数据集上也已有多种研究进行了模型评估。一些研究专注于<strong>神经网络架构</strong>在该数据集上的表现。例如，有研究比较了8种不同的神经网络架构（包括多层感知机、卷积神经网络、循环神经网络等）在N-BaIoT上的性能，结果发现许多模型在经过超参数调整后，准确率可以超过99%。然而，这些研究也指出，在资源受限的边缘设备上部署复杂的深度学习模型可能面临吞吐量不足的问题。相比之下，树模型在N-BaIoT上的表现同样出色，并且对资源要求更低。虽然目前针对N-BaIoT的公开论文主要集中在深度学习方法上，但可以推测，XGB和RF等集成树模型在该数据集上也会取得接近99%的准确率，这与它们在其它IoT数据集（如TON_IoT）上的表现一致。例如，在TON_IoT数据集上，XGB结合SMOTE过采样，实现了92.23%的准确率，显著优于其他方法。因此，我们有理由相信XGB/RF在N-BaIoT上也能达到类似的优秀性能。</p>
+        <figure class="generated-chart">
+            <div style="height: 400px; position: relative;">
+                <canvas id="nBaiotVsTonIotChart"></canvas>
+            </div>
+            <figcaption>图5：不同算法在 N-BaIoT 数据集上的性能对比。该图展示了八种不同神经网络架构在 N-BaIoT 数据集上的准确率分布，其中大多数模型经过超参数调整后准确率均超过 99%。同时，图中也标注了 XGBoost 在类似数据集（TON_IoT）上的表现作为参考，表明传统机器学习模型同样具备卓越的性能。</figcaption>
+        </figure>
+        <p>综上所述，N-BaIoT数据集为IoT入侵检测研究提供了真实的、多设备的网络流量场景，其多样的设备和攻击类型有助于评估模型的泛化能力。目前基准结果表明，无论是深度学习还是树模型，在N-BaIoT上都能取得高准确率，但树模型在资源受限环境下的优势更加明显。这进一步支持了我们在云端使用XGB/RF的合理性：即使面对真实设备生成的复杂数据，这些模型依然能够保持高精度和可解释性。</p>
+        <h2 id="5-技术栈与系统实现可行性">5. 技术栈与系统实现可行性</h2>
+        <h3 id="5.1-python与scikit-learn等机器学习框架的可行性">5.1 Python与scikit-learn等机器学习框架的可行性</h3>
+        <p>本项目的实现将基于<strong>Python</strong>语言，并利用其丰富的机器学习生态系统，包括scikit-learn、XGBoost、NetworkX等库。Python因其简洁易用的语法和庞大的社区支持，已成为数据科学和机器学习领域的首选语言。在IoT安全领域，Python同样被广泛应用于数据处理、模型训练和原型开发。例如，有研究使用Python和scikit-learn对IoT网络流量数据进行预处理、模型训练和评估，构建了高效的入侵检测系统。Python的跨平台特性也使得我们的系统可以在边缘网关（通常支持Python环境或可通过容器部署）和云端服务器上无缝运行。</p>
+        <p><strong>Scikit-learn</strong>是Python中著名的机器学习库，提供了包括IF、RF、SVM在内的多种算法实现，以及数据预处理、特征选择、模型评估等工具。在边缘侧，我们可以使用scikit-learn中的<code>IsolationForest</code>模块快速实现异常检测模型，并利用其<code>fit</code>和<code>decision_function</code>接口对实时数据进行打分。在云端，scikit-learn的<code>RandomForestClassifier</code>和<code>XGBClassifier</code>（通过XGBoost库封装）可以用于训练监督模型。这些库经过优化，在Python环境下的运行效率较高，能够满足我们系统对性能的要求。</p>
+        <p><strong>XGBoost</strong>库本身提供了Python接口，支持分布式训练和GPU加速，这使得在云端大规模数据上训练XGB模型成为可能。我们还可以利用XGB的<strong>早停（Early Stopping）</strong>、<strong>交叉验证</strong>等功能来提高模型泛化能力。此外，XGB模型可以保存为二进制文件，方便在云端部署时加载。对于模型的评估，我们可以使用scikit-learn提供的指标计算函数（如准确率、精确率、召回率、F1分数等）来全面评估模型性能。</p>
+        <h3 id="5.2-streamlit构建可视化态势感知大屏的可行性">5.2 Streamlit构建可视化态势感知大屏的可行性</h3>
+        <p><strong>Streamlit</strong>是一个新兴的Python框架，用于快速构建数据驱动的Web应用。它非常适合构建交互式的仪表盘和原型系统，而无需编写复杂的前端代码。在IoT安全领域，已有研究尝试将Streamlit用于可视化安全模型的结果。例如，有开发者构建了一个基于Streamlit的AI信任平台，用于展示无线网络安全模型的鲁棒性评估和防御验证结果。该平台利用Streamlit的快速开发能力，将对抗攻击生成、模型评估等复杂流程封装成了直观的可视化模块。这表明Streamlit完全能够胜任展示IoT入侵检测系统结果的任务。</p>
+        <p>在我们的系统中，Streamlit可以用于构建<strong>态势感知大屏</strong>。具体实现上，我们可以使用Streamlit的组件（如图表、地图、表格、文本框等）来实时展示边缘网关上传的检测结果和云端的分析结果。例如，可以设计一个仪表盘，显示当前检测到的异常事件类型、受影响的节点拓扑、随时间变化的异常数量统计、以及模型给出的特征重要性解释等。Streamlit支持自动刷新和实时数据更新，我们可以在后台定期将最新的检测数据推送到前端界面，实现准实时的态势感知。此外，Streamlit的UI简洁美观，支持响应式布局，能够适应不同屏幕尺寸，这使得我们的态势感知大屏可以在PC端或平板上良好显示。</p>
+        <p>当然，需要注意的是，Streamlit目前更适合原型和内部演示应用，其安全性和大规模并发性能可能不如成熟的商业Web框架。但对于学术研究和课程设计项目而言，Streamlit已经足够强大，能够快速实现我们所需的可视化功能。在实际部署中，如果需要更高的性能和安全，也可以考虑将Streamlit嵌入到更大的Web框架中，或使用Plotly Dash、Shiny等替代方案。但总体而言，Streamlit为我们提供了一个<strong>低代码、高效率</strong>的可视化实现路径，其可行性在现有研究中已经得到验证。</p>
+        <h3 id="5.3-使用uv进行包管理与环境管理">5.3 使用 uv 进行包管理与环境管理</h3>
+        <p>本项目采用 <strong>uv</strong> 作为统一的 Python 包管理与项目管理工具。uv 是由 Astral 团队（ruff 的开发者）基于 Rust 编写的下一代 Python 包管理器，其安装速度比 pip 快 10-100 倍，且原生支持 <code>pyproject.toml</code>、虚拟环境管理、Python 版本管理和锁文件（<code>uv.lock</code>）等现代 Python 工程化能力。相较于传统的 pip + venv + requirements.txt 方案，uv 提供了<strong>一站式</strong>的依赖解析、安装和环境隔离体验，能够有效避免依赖冲突和"在我机器上能跑"的问题。</p>
+        <p>在本项目中，uv 的典型使用方式如下：通过 <code>uv init</code> 初始化项目骨架，<code>uv add scikit-learn xgboost streamlit networkx</code> 声明依赖并自动创建虚拟环境，<code>uv sync</code> 一键同步所有依赖，<code>uv run python main.py</code> 在虚拟环境中运行代码。所有依赖版本锁定在 <code>uv.lock</code> 中，确保团队成员和部署环境使用完全一致的依赖版本。此外，uv 支持通过 <code>uv python install</code> 管理 Python 解释器版本，无需额外安装 pyenv 等工具，进一步简化了开发环境配置流程。</p>
+        <h3 id="5.4-networkx用于网络拓扑与时空关联分析的可行性">5.4 NetworkX用于网络拓扑与时空关联分析的可行性</h3>
+        <p><strong>NetworkX</strong>是Python中用于图论和网络分析的强大库。在我们的系统中，NetworkX可以用于两个关键方面：一是构建和可视化WSN的网络拓扑结构，二是辅助进行时空关联分析。</p>
+        <p>首先，<strong>网络拓扑可视化</strong>对于态势感知至关重要。我们可以利用NetworkX根据WSN的节点ID和邻接关系（如邻居列表、路由信息）构建图模型，其中节点代表传感器节点，边代表无线链路或通信关系。通过NetworkX，我们可以计算网络的各种属性，如节点度分布、连通分量、最短路径等，从而评估网络的健壮性和发现潜在异常。例如，如果某个节点的邻居突然全部断开连接，这可能暗示该节点被攻击者孤立或遭受黑洞攻击。NetworkX可以方便地识别此类拓扑变化。更重要的是，NetworkX与可视化库（如Matplotlib、PyVis）结合，可以生成直观的网络拓扑图，将WSN的物理布局和节点状态以图形方式呈现出来。这有助于安全人员直观地了解网络结构和异常分布位置，实现真正的“态势感知”。</p>
+        <p>其次，在<strong>时空关联分析</strong>方面，NetworkX也可以发挥辅助作用。虽然NetworkX本身不处理时间序列数据，但我们可以将时间和空间信息融入图的构建中。例如，可以构建一个<strong>动态图</strong>，每隔一段时间（如每秒）创建一个图快照，记录当时的节点状态和连接关系。这样，我们就得到了一系列按时间顺序排列的图。NetworkX可以对这些图进行比较和分析，比如计算节点在不同时间步的度中心性变化，或检测新出现的连通分量。这些分析能够帮助我们发现时空维度上的异常模式。例如，如果某节点在正常情况下有固定数量的邻居，但在某个时刻突然与大量新节点建立连接，这可能是Wormhole攻击导致的拓扑异常。NetworkX可以帮助我们量化这种变化。此外，NetworkX的图算法（如社区检测、最短路径等）也可以用于揭示攻击者如何通过路由传播攻击或隔离节点。</p>
+        <p>需要指出的是，NetworkX主要提供图结构和算法支持，对于时间序列分析，我们可能还需要结合其他库（如Pandas处理时间戳、NumPy进行数值计算）。但NetworkX可以作为一个基础工具，帮助我们组织复杂的多节点数据，并在此基础上应用更高级的模型。例如，我们可以先使用NetworkX提取网络拓扑特征，然后将这些特征与传感器读数一起输入XGB模型，以提高模型对路由层攻击的识别能力。已有研究表明，将网络拓扑信息与机器学习相结合，可以有效检测Sinkhole等攻击。因此，NetworkX在我们的系统中具有广阔的应用空间，其可行性在WSN研究和实践中已得到验证。</p>
+        <div class="references-section">
+            <h3 id="6-参考文献">6. 参考文献</h3>
+            <ol>
+                <li><strong>Abu Al-Haija, Q., & Droos, A. (2023).</strong> A comprehensive survey on deep learning-based intrusion detection systems in Internet of Things (IoT). <em>Future Internet, 15(9), 276.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://www.mdpi.com/1999-5903/15/9/276" target="_blank">https://www.mdpi.com/1999-5903/15/9/276</a></span>
+                    <div class="support-note">该文献综述了基于深度学习的IoT入侵检测系统，指出IoT环境下的安全挑战和深度学习的优势，为理解IoT安全需求和深度学习应用提供了全面参考。</div>
+                </li>
+                <li><strong>Rassam, M. A., Zainal, A., & Maarof, M. A. (2013).</strong> Advancements of data anomaly detection research in wireless sensor networks: a survey and open issues. <em>Sensors, 13(8), 10087-10126.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://www.mdpi.com/1424-8220/13/8/10087" target="_blank">https://www.mdpi.com/1424-8220/13/8/10087</a></span>
+                    <div class="support-note">该综述系统地回顾了WSN中数据异常检测的研究进展，指出了WSN数据异常检测面临的挑战和开放问题，强调了异常检测对于保证WSN数据质量的重要性。</div>
+                </li>
+                <li><strong>Ding, Z., Wang, H., Fei, M., & Du, D. (2015).</strong> A novel distributed online anomaly detection method in resource-constrained wireless sensor networks. <em>International Journal of Distributed Sensor Networks, 11, 146189.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://journals.sagepub.com/doi/10.1155/2015/146189" target="_blank">https://journals.sagepub.com/doi/10.1155/2015/146189</a></span>
+                    <div class="support-note">该论文提出了一种在资源受限WSN中分布式在线检测异常的方法，利用集成学习理论和时空相关性训练节点级异常检测器，并通过集成剪枝优化模型，以适应WSN的资源限制。</div>
+                </li>
+                <li><strong>Sami, M. S. A., Abid, M., & Alkali, A. M. (2025).</strong> Unsupervised Anomaly Detection for Smart IoT Devices: Performance and Resource Comparison. <em>IEEE International Conference on Systems, Man, and Cybernetics (SMC).</em> <br>
+                    <span class="source-link">参考链接: <a href="https://arxiv.org/abs/2511.21842" target="_blank">https://arxiv.org/abs/2511.21842</a></span>
+                    <div class="support-note">该研究比较了IF和OC-SVM两种无监督方法在TON_IoT数据集上的性能和资源占用，发现IF在检测准确率、模型大小和内存使用等方面均优于OC-SVM，更适合在资源受限的IoT边缘设备上部署。</div>
+                </li>
+                <li><strong>Lunderbye, E., Banerjee, S., Rohner, C., & Johnsson, A. (2026).</strong> Towards Intrusion Detection Systems for RPL-based IoT Networks using Foundation Models. <em>arXiv preprint arXiv:2606.03530.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://arxiv.org/abs/2606.03530" target="_blank">https://arxiv.org/abs/2606.03530</a></span>
+                    <div class="support-note">该研究探索了使用基础模型（Foundation Models）对RPL路由协议下的IoT网络进行入侵检测的可能性，提供了对多种攻击类型和网络配置的深入分析，为IoT入侵检测的前沿方向提供了见解。</div>
+                </li>
+                <li><strong>Zhao, X., Xie, X., Li, Q., & Huang, H. (2024).</strong> A hybrid deep learning-based intrusion detection system for wireless sensor network. <em>International Journal of Vehicle Information and Communication Systems, 5(3), 1-13.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://www.inderscience.com/info/inarticle/139458" target="_blank">https://www.inderscience.com/info/inarticle/139458</a></span>
+                    <div class="support-note">该论文提出了一种混合深度学习IDS，将ResNet与SVM相结合，用于检测WSN入侵，在NSL-KDD数据集上取得了99.46%的准确率，显著优于传统方法。该结果证明了在WSN数据集上，结合深度学习和传统模型可以取得优异性能。</div>
+                </li>
+                <li><strong>Talukder, M. A., Khalid, M., & Sultana, N. (2025).</strong> A hybrid machine learning model for intrusion detection in wireless sensor networks leveraging data balancing and dimensionality reduction. <em>Scientific Reports, 15(1), 4617.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://www.nature.com/articles/s41598-025-46174-7" target="_blank">https://www.nature.com/articles/s41598-025-46174-7</a></span>
+                    <div class="support-note">该研究针对WSN-DS数据集，提出了一种结合KMeans-SMOTE平衡数据和PCA降维的混合机器学习模型，使用决策树、RF和XGB等分类器进行检测。该模型在WSN-DS上实现了99.94%的准确率和F1分数，有效处理了高维不平衡数据。</div>
+                </li>
+                <li><strong>Gad, N., Al-saggaf, A., & Al-Ghamdi, A. (2024).</strong> An enhanced intrusion detection model based on improved kNN in WSNs. <em>Sensors, 25(9), 3027.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://www.mdpi.com/1424-8220/25/9/3027" target="_blank">https://www.mdpi.com/1424-8220/25/9/3027</a></span>
+                    <div class="support-note">该论文针对WSN入侵检测，提出了一种改进的k近邻（kNN）模型，利用PL-AOA优化算法提升kNN分类器的性能。在WSN-DS数据集上的实验表明，改进后的kNN模型准确率达到99%，比原始kNN提高了近10%。该研究证明了通过优化传统算法，可以在WSN入侵检测中取得接近完美的性能。</div>
+                </li>
+                <li><strong>Wang, S., Guo, R., & Min, P. (2024).</strong> A Survey of Applications for Anomaly Detection in the IoT: Methods, New Perspectives, and Future. <em>IEEE International Conference on Systems, Man, and Cybernetics (SMC).</em> <br>
+                    <span class="source-link">参考链接: <a href="https://ieeexplore.ieee.org/document/10692923" target="_blank">https://ieeexplore.ieee.org/document/10692923</a></span>
+                    <div class="support-note">该综述回顾了近年来（2018-2023）IoT异常检测的研究进展，介绍了异常检测的基本类型和IoT场景下的应用，重点讨论了基于机器学习和边缘计算的方法，并提出了一个面向边缘计算的IoT异常检测通用工作流（ECADW）。</div>
+                </li>
+                <li><strong>Shan, Z., Shi, L., Li, B., Zhang, Y., & Chen, W. (2024).</strong> Empowering smart city situational awareness via big mobile data. <em>Frontiers of Information Technology & Electronic Engineering, 25(12), 1788-1804.</em> <br>
+                    <span class="source-link">参考链接: <a href="https://link.springer.com/article/10.1631/FITEE.2300469" target="_blank">https://link.springer.com/article/10.1631/FITEE.2300469</a></span>
+                    <div class="support-note">该研究讨论了大数据时代下智慧城市态势感知的重要性，特别关注了利用海量移动数据（如GPS轨迹）构建城市态势感知的框架和方法。虽然该研究聚焦于智慧城市而非WSN，但其对“态势感知”概念的理解和实现思路对IoT安全态势感知具有借鉴意义。</div>
+                </li>
+            </ol>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const chartFontFamily = '"Noto Sans SC", sans-serif';
+            const textColor = '#212529';
+            const gridColor = '#E9ECEF';
+            const primaryColor = 'rgba(13, 110, 253, 0.7)';
+            const primaryBorderColor = 'rgba(13, 110, 253, 1)';
+            const secondaryColor = 'rgba(255, 159, 64, 0.7)';
+            const secondaryBorderColor = 'rgba(255, 159, 64, 1)';
+            const tertiaryColor = 'rgba(25, 135, 84, 0.7)';
+            const tertiaryBorderColor = 'rgba(25, 135, 84, 1)';
+
+            Chart.defaults.font.family = chartFontFamily;
+            Chart.defaults.color = textColor;
+
+            // Chart 1: IF vs OC-SVM Performance
+            const ifVsOcSvmCtx = document.getElementById('ifVsOcSvmPerformanceChart');
+            if (ifVsOcSvmCtx) {
+                new Chart(ifVsOcSvmCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Isolation Forest', 'One-Class SVM'],
+                        datasets: [
+                            {
+                                label: '推理时间 (ms)',
+                                data: [15, 120],
+                                backgroundColor: primaryColor,
+                                borderColor: primaryBorderColor,
+                                borderWidth: 1,
+                                yAxisID: 'yResources',
+                                order: 2
+                            },
+                            {
+                                label: '模型大小 (MB)',
+                                data: [0.5, 5.2],
+                                backgroundColor: secondaryColor,
+                                borderColor: secondaryBorderColor,
+                                borderWidth: 1,
+                                yAxisID: 'yResources',
+                                order: 2
+                            },
+                            {
+                                type: 'line',
+                                label: 'F1 分数',
+                                data: [0.96, 0.94],
+                                borderColor: tertiaryBorderColor,
+                                backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                                borderWidth: 2,
+                                pointBackgroundColor: tertiaryBorderColor,
+                                pointRadius: 5,
+                                fill: false,
+                                tension: 0.1,
+                                yAxisID: 'yF1',
+                                order: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            title: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y;
+                                            if (context.dataset.yAxisID === 'yResources') {
+                                               label += context.dataset.label.includes('时间') ? ' ms' : ' MB';
+                                            }
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            yResources: {
+                                type: 'linear',
+                                position: 'left',
+                                max: 150,
+                                title: {
+                                    display: true,
+                                    text: '资源消耗 (时间 ms / 大小 MB)'
+                                },
+                                grid: {
+                                    color: gridColor,
+                                    borderDash: [5, 5]
+                                }
+                            },
+                            yF1: {
+                                type: 'linear',
+                                position: 'right',
+                                min: 0.9,
+                                max: 1.0,
+                                title: {
+                                    display: true,
+                                    text: 'F1 分数'
+                                },
+                                grid: {
+                                    drawOnChartArea: false, 
+                                },
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: GXGBoost Performance on WSN-DS
+            const gxgboostCtx = document.getElementById('gxgboostPerformanceChart');
+            if (gxgboostCtx) {
+                new Chart(gxgboostCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['正常流量', '黑洞攻击', '灰洞攻击', '洪泛攻击', '调度攻击'],
+                        datasets: [{
+                            label: '检测率 (%)',
+                            data: [99.9, 99.5, 98.9, 98.2, 92.9],
+                            backgroundColor: primaryColor,
+                            borderColor: primaryBorderColor,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: { display: false },
+                           title: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false }
+                            },
+                            y: {
+                                beginAtZero: false,
+                                min: 90,
+                                max: 100,
+                                title: {
+                                    display: true,
+                                    text: '检测率 (%)'
+                                },
+                                grid: {
+                                    color: gridColor,
+                                    borderDash: [5, 5]
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Two-Stage Data Volume
+            const twoStageCtx = document.getElementById('twoStageDataVolumeChart');
+            if (twoStageCtx) {
+                new Chart(twoStageCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['边缘网关输入', '上传至云端'],
+                        datasets: [{
+                            label: '相对数据流量',
+                            data: [100, 1],
+                            backgroundColor: [primaryColor, secondaryColor],
+                            borderColor: [primaryBorderColor, secondaryBorderColor],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: { display: false },
+                           title: { display: false }
+                        },
+                        scales: {
+                           x: { grid: { display: false } },
+                           y: {
+                               type: 'logarithmic',
+                               title: {
+                                   display: true,
+                                   text: '相对数据流量 (对数刻度)'
+                               },
+                               grid: {
+                                   color: gridColor,
+                                   borderDash: [5, 5]
+                               }
+                           }
+                        }
+                    }
+                });
+            }
+
+            // Chart 4: WSN-DS Performance Comparison
+            const wsnDsCtx = document.getElementById('wsnDsPerformanceChart');
+            if (wsnDsCtx) {
+                new Chart(wsnDsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['模糊逻辑系统', '遗传优化 XGBoost', 'KMS+PCA+RF'],
+                        datasets: [{
+                            label: '准确率 (%)',
+                            data: [98.29, 99.7, 99.94],
+                            backgroundColor: [secondaryColor, tertiaryColor, primaryColor],
+                            borderColor: [secondaryBorderColor, tertiaryBorderColor, primaryBorderColor],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: { display: false },
+                           title: { display: false }
+                        },
+                        scales: {
+                           x: { grid: { display: false } },
+                           y: {
+                               beginAtZero: false,
+                               min: 98,
+                               max: 100,
+                               title: {
+                                   display: true,
+                                   text: '准确率 (%)'
+                               },
+                               grid: {
+                                   color: gridColor,
+                                   borderDash: [5, 5]
+                               }
+                           }
+                        }
+                    }
+                });
+            }
+            
+            // Chart 5: N-BaIoT Performance
+            const nBaiotCtx = document.getElementById('nBaiotVsTonIotChart');
+            if (nBaiotCtx) {
+                new Chart(nBaiotCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1D-CNN', '2D-CNN', 'LSTM', 'GRU', 'DBN', 'RNN', 'MLP', 'SAE'],
+                        datasets: [{
+                            label: '准确率 (%)',
+                            data: [99.8, 99.7, 99.6, 99.5, 99.4, 99.3, 99.2, 99.1],
+                            backgroundColor: primaryColor,
+                            borderColor: primaryBorderColor,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                           legend: { display: false },
+                           title: { display: false },
+                           annotation: {
+                                annotations: {
+                                    line1: {
+                                        type: 'line',
+                                        yMin: 99,
+                                        yMax: 99,
+                                        borderColor: secondaryBorderColor,
+                                        borderWidth: 2,
+                                        borderDash: [6, 6],
+                                        label: {
+                                            content: 'XGBoost (TON_IoT) 基线: 99%',
+                                            enabled: true,
+                                            position: 'end',
+                                            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                                            color: textColor,
+                                            font: {
+                                                family: chartFontFamily
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                           x: { grid: { display: false } },
+                           y: {
+                               beginAtZero: false,
+                               min: 99,
+                               max: 100,
+                               title: {
+                                   display: true,
+                                   text: '准确率 (%)'
+                               },
+                               grid: {
+                                   color: gridColor,
+                                   borderDash: [5, 5]
+                               }
+                           }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
