@@ -115,3 +115,30 @@ def test_generate_all_creates_all_charts(tmp_path, monkeypatch):
     for p in paths:
         assert p.exists()
         assert p.suffix == ".png"
+
+
+# --- Feature analysis tests (Task 4) ---
+
+def test_feature_importance_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.feature import plot_feature_importance
+    setup_style()
+
+    importance = pd.Series([0.3, 0.2, 0.15, 0.1, 0.05],
+                           index=["f1", "f2", "f3", "f4", "f5"])
+    path = plot_feature_importance(importance, "test_importance")
+    assert path.exists()
+    assert "test_importance" in path.name
+
+
+def test_pca_visualization_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.feature import plot_pca_2d
+    setup_style()
+
+    X = np.random.rand(200, 10)
+    y = np.array([0] * 100 + [1] * 100)
+    path = plot_pca_2d(X, y, ["Normal", "Attack"], "test_pca")
+    assert path.exists()
