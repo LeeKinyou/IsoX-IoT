@@ -261,3 +261,38 @@ def test_comparison_generate_all_without_times(tmp_path, monkeypatch):
     for p in paths:
         assert p.exists()
         assert p.suffix == ".png"
+
+
+# --- Architecture tests (Task 6) ---
+
+def test_system_architecture_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.architecture import plot_system_architecture
+    setup_style()
+
+    path = plot_system_architecture()
+    assert path.exists()
+    assert "architecture" in path.name
+
+
+def test_data_pipeline_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.architecture import plot_data_pipeline
+    setup_style()
+
+    path = plot_data_pipeline()
+    assert path.exists()
+    assert "pipeline" in path.name
+
+
+def test_architecture_generate_all_creates_charts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.architecture import generate_all
+
+    paths = generate_all()
+    assert len(paths) == 2
+    for p in paths:
+        assert p.exists()
+        assert p.suffix == ".png"

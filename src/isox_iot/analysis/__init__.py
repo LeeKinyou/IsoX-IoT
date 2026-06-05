@@ -18,6 +18,11 @@ from isox_iot.analysis.comparison import (
     plot_training_time,
     generate_all as generate_all_comparison,
 )
+from isox_iot.analysis.architecture import (
+    plot_system_architecture,
+    plot_data_pipeline,
+    generate_all as generate_all_architecture,
+)
 
 __all__ = [
     "plot_confusion_matrix",
@@ -32,4 +37,7 @@ __all__ = [
     "plot_radar",
     "plot_training_time",
     "generate_all_comparison",
+    "plot_system_architecture",
+    "plot_data_pipeline",
+    "generate_all_architecture",
 ]
