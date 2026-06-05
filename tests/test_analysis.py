@@ -203,3 +203,61 @@ def test_model_comparison_bar_creates_chart(tmp_path, monkeypatch):
     path = plot_model_comparison(results, "test_comparison")
     assert path.exists()
     assert "comparison" in path.name
+
+
+def test_radar_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.comparison import plot_radar
+    setup_style()
+
+    results = {
+        "XGBoost": {"Accuracy": 0.99, "Precision": 0.98, "Recall": 0.99, "F1": 0.985},
+        "Random Forest": {"Accuracy": 0.97, "Precision": 0.96, "Recall": 0.97, "F1": 0.965},
+    }
+    path = plot_radar(results, "test_radar")
+    assert path.exists()
+    assert path.parent.name == "comparison"
+
+
+def test_training_time_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.comparison import plot_training_time
+    setup_style()
+
+    times = {"XGBoost": 12.5, "Random Forest": 8.3}
+    path = plot_training_time(times, "test_training_time")
+    assert path.exists()
+    assert path.parent.name == "comparison"
+
+
+def test_comparison_generate_all_creates_charts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.comparison import generate_all
+
+    results = {
+        "XGBoost": {"Accuracy": 0.99, "Precision": 0.98, "Recall": 0.99, "F1": 0.985},
+        "Random Forest": {"Accuracy": 0.97, "Precision": 0.96, "Recall": 0.97, "F1": 0.965},
+    }
+    times = {"XGBoost": 12.5, "Random Forest": 8.3}
+    paths = generate_all(results, times)
+    assert len(paths) == 3
+    for p in paths:
+        assert p.exists()
+        assert p.suffix == ".png"
+
+
+def test_comparison_generate_all_without_times(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.comparison import generate_all
+
+    results = {
+        "XGBoost": {"Accuracy": 0.99, "Precision": 0.98, "Recall": 0.99, "F1": 0.985},
+        "Random Forest": {"Accuracy": 0.97, "Precision": 0.96, "Recall": 0.97, "F1": 0.965},
+    }
+    paths = generate_all(results)
+    assert len(paths) == 2
+    for p in paths:
+        assert p.exists()
+        assert p.suffix == ".png"

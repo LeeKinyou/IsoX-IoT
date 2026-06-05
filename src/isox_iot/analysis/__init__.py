@@ -12,6 +12,12 @@ from isox_iot.analysis.model import (
     plot_precision_recall_curves,
     generate_all as generate_all_model,
 )
+from isox_iot.analysis.comparison import (
+    plot_model_comparison,
+    plot_radar,
+    plot_training_time,
+    generate_all as generate_all_comparison,
+)
 
 __all__ = [
     "plot_confusion_matrix",
@@ -22,4 +28,8 @@ __all__ = [
     "plot_pca_2d",
     "plot_tsne_2d",
     "generate_all_feature",
+    "plot_model_comparison",
+    "plot_radar",
+    "plot_training_time",
+    "generate_all_comparison",
 ]

@@ -75,7 +75,7 @@ def plot_training_time(
     vals = list(times.values())
 
     fig, ax = plt.subplots(figsize=(6, 4))
-    grays = np.linspace(0.3, 0.7, len(models))
+    grays = [str(g) for g in np.linspace(0.3, 0.7, len(models))]
     bars = ax.bar(models, vals, color=grays, edgecolor="0.1")
     for bar, val in zip(bars, vals):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.1,
