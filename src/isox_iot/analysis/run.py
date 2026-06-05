@@ -36,7 +36,8 @@ def run_all() -> None:
     X = wsn_df[feature_cols]
     y = wsn_df[label_col]
 
-    X_processed, y_encoded = preprocessor.fit_transform(X, y)
+    X_processed = preprocessor.transform(X)
+    y_encoded = preprocessor.transform_y(y)
     y_pred = cloud_model.predict(X_processed)
     y_proba = cloud_model.predict_proba(X_processed)
 
@@ -70,12 +71,10 @@ def run_all() -> None:
     rf_time = time.time() - t_rf
 
     t_xgb = time.time()
-    cloud_model.predict(X_test)  # already trained, measure predict time
+    xgb_pred = cloud_model.predict(X_test)
     xgb_time = time.time() - t_xgb
 
     from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-
-    xgb_pred = cloud_model.predict(X_test)
     rf_pred = rf.predict(X_test)
 
     comparison_results = {
@@ -92,7 +91,11 @@ def run_all() -> None:
             "F1": f1_score(y_test, rf_pred, average="weighted", zero_division=0),
         },
     }
-    all_paths.extend(comparison.generate_all(comparison_results, {"XGBoost": xgb_time, "Random Forest": rf_time}))
+    all_paths.extend(comparison.generate_all(
+        comparison_results,
+        {"XGBoost": xgb_time, "Random Forest": rf_time},
+        time_label="推理时间",
+    ))
 
     # --- Architecture ---
     print("Generating architecture diagrams...")

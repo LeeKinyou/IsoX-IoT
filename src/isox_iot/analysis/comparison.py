@@ -69,8 +69,9 @@ def plot_radar(
 def plot_training_time(
     times: dict[str, float],
     name: str = "training_time",
+    time_label: str = "训练时间",
 ) -> Path:
-    """Training time comparison bar chart."""
+    """Training/inference time comparison bar chart."""
     models = list(times.keys())
     vals = list(times.values())
 
@@ -80,14 +81,15 @@ def plot_training_time(
     for bar, val in zip(bars, vals):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.1,
                 f"{val:.1f}s", ha="center", va="bottom", fontsize=9)
-    ax.set_ylabel("训练时间 (秒)")
-    ax.set_title("模型训练时间对比")
+    ax.set_ylabel(f"{time_label} (秒)")
+    ax.set_title(f"模型{time_label}对比")
     return save_fig(fig, name, "comparison")
 
 
 def generate_all(
     results: dict[str, dict[str, float]],
     times: dict[str, float] | None = None,
+    time_label: str = "训练时间",
 ) -> list[Path]:
     """Generate all comparison charts."""
     setup_style()
@@ -96,5 +98,5 @@ def generate_all(
         plot_radar(results),
     ]
     if times:
-        paths.append(plot_training_time(times))
+        paths.append(plot_training_time(times, time_label=time_label))
     return paths

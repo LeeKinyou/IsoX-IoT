@@ -61,3 +61,22 @@ class TestDataPreprocessor:
 
         assert X_test_scaled.shape == (1, 2)
         assert not np.any(np.isnan(X_test_scaled))
+
+    def test_transform_y_encodes_labels(self):
+        X_train = pd.DataFrame({"a": [1, 2, 3], "b": [10, 20, 30]})
+        y_train = pd.Series(["Normal", "Attack", "Normal"])
+        y_test = pd.Series(["Attack", "Normal"])
+
+        pp = DataPreprocessor()
+        pp.fit_transform(X_train, y_train)
+        y_test_encoded = pp.transform_y(y_test)
+
+        assert y_test_encoded.shape == (2,)
+        assert y_test_encoded.dtype in (np.int64, np.int32)
+        # "Attack" was seen second in sorted order during fit -> index 0, "Normal" -> index 1
+        assert set(y_test_encoded) <= {0, 1}
+
+    def test_transform_y_before_fit_raises(self):
+        pp = DataPreprocessor()
+        with pytest.raises(Exception):
+            pp.transform_y(pd.Series(["A"]))
