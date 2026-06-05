@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
-from sklearn.metrics import roc_curve, auc, precision_recall_curve
+from sklearn.metrics import confusion_matrix, roc_curve, auc, precision_recall_curve
 
 from isox_iot.analysis.base import save_fig, setup_style
 
@@ -25,8 +25,7 @@ def plot_confusion_matrix(
     ax.set_xlabel("预测标签")
     ax.set_ylabel("真实标签")
     ax.set_title("混淆矩阵")
-    suffix = "confusion_matrix" if name == "confusion_matrix" else f"{name}_confusion_matrix"
-    return save_fig(fig, suffix, "model")
+    return save_fig(fig, name, "model")
 
 
 def plot_roc_curves(
@@ -47,7 +46,7 @@ def plot_roc_curves(
 
 
 def plot_precision_recall_curves(
-    pr_data: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
+    pr_data: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray | None]],
     name: str = "precision_recall",
 ) -> Path:
     """Precision-Recall curves for each class."""
@@ -70,7 +69,6 @@ def generate_all(
 ) -> list[Path]:
     """Generate all model performance charts."""
     setup_style()
-    from sklearn.metrics import confusion_matrix
     cm = confusion_matrix(y_true, y_pred)
     paths = [plot_confusion_matrix(cm, class_names)]
 

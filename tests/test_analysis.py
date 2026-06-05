@@ -65,7 +65,7 @@ def test_confusion_matrix_creates_chart(tmp_path, monkeypatch):
     labels = ["Normal", "Attack"]
     path = plot_confusion_matrix(cm, labels, "test_cm")
     assert path.exists()
-    assert "confusion_matrix" in path.name
+    assert "test_cm" in path.name
 
 
 def test_roc_curves_creates_chart(tmp_path, monkeypatch):
@@ -81,3 +81,37 @@ def test_roc_curves_creates_chart(tmp_path, monkeypatch):
     roc_data = {"Normal vs Rest": (fpr, tpr, auc(fpr, tpr))}
     path = plot_roc_curves(roc_data, "test_roc")
     assert path.exists()
+
+
+def test_precision_recall_curves_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.model import plot_precision_recall_curves
+    setup_style()
+
+    from sklearn.metrics import precision_recall_curve
+    y_true = np.array([0, 0, 1, 1, 1])
+    y_score = np.array([0.1, 0.4, 0.6, 0.8, 0.9])
+    precision, recall, _ = precision_recall_curve(y_true, y_score)
+    pr_data = {"Normal vs Rest": (recall, precision, None)}
+    path = plot_precision_recall_curves(pr_data, "test_pr")
+    assert path.exists()
+
+
+def test_generate_all_creates_all_charts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.model import generate_all
+
+    rng = np.random.RandomState(42)
+    n_samples = 100
+    y_true = rng.randint(0, 3, size=n_samples)
+    y_pred = rng.randint(0, 3, size=n_samples)
+    y_proba = rng.rand(n_samples, 3)
+    y_proba = y_proba / y_proba.sum(axis=1, keepdims=True)
+    class_names = ["Normal", "Blackhole", "Grayhole"]
+
+    paths = generate_all(y_true, y_pred, y_proba, class_names)
+    assert len(paths) == 3
+    for p in paths:
+        assert p.exists()
+        assert p.suffix == ".png"
