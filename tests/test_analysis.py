@@ -186,3 +186,20 @@ def test_feature_generate_all_creates_charts(tmp_path, monkeypatch):
     for p in paths:
         assert p.exists()
         assert p.suffix == ".png"
+
+
+# --- Model comparison tests (Task 5) ---
+
+def test_model_comparison_bar_creates_chart(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from isox_iot.analysis.base import setup_style
+    from isox_iot.analysis.comparison import plot_model_comparison
+    setup_style()
+
+    results = {
+        "XGBoost": {"Accuracy": 0.99, "Precision": 0.98, "Recall": 0.99, "F1": 0.985},
+        "Random Forest": {"Accuracy": 0.97, "Precision": 0.96, "Recall": 0.97, "F1": 0.965},
+    }
+    path = plot_model_comparison(results, "test_comparison")
+    assert path.exists()
+    assert "comparison" in path.name
