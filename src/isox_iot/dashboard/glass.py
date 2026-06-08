@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import plotly.graph_objects as go
+
 # ── Color Tokens ──
 C_BG_START = "#0a0a1a"
 C_BG_END = "#0d1b2a"
@@ -24,7 +29,7 @@ ATTACK_COLORS = {
 MODEL_COLORS = [C_PRIMARY, "#70AD47", "#9B59B6", "#E67E22", "#1ABC9C"]
 
 
-def inject_glass_css(sidebar_active: str = "dashboard"):
+def inject_glass_css(sidebar_active: str = "dashboard") -> None:
     """Inject full glassmorphism CSS into the page.
 
     Args:
@@ -316,7 +321,7 @@ def inject_glass_css(sidebar_active: str = "dashboard"):
     """, unsafe_allow_html=True)
 
 
-def plotly_layout(fig, height=400, title=None):
+def plotly_layout(fig: go.Figure, height: int = 400, title: str | None = None) -> go.Figure:
     """Apply transparent glass-theme to a Plotly figure."""
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
