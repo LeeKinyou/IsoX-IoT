@@ -8,7 +8,19 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from isox_iot.analysis.base import save_fig, setup_style
+from isox_iot.analysis.base import (
+    COLOR_PRIMARY, COLOR_SECONDARY, COLOR_GRAY_DARK,
+    COLOR_GRAY_MID, save_fig, setup_style,
+)
+
+# Extended color palette for multi-model comparison
+MODEL_COLORS = [
+    COLOR_PRIMARY,      # XGBoost - 浅蓝
+    COLOR_SECONDARY,    # Random Forest - 浅红
+    "#70AD47",          # Decision Tree - 绿色
+    "#FFC000",          # Logistic Regression - 金色
+    "#9B59B6",          # SVM - 紫色
+]
 
 
 def plot_model_comparison(
@@ -21,12 +33,11 @@ def plot_model_comparison(
     x = np.arange(len(metrics))
     width = 0.8 / len(models)
 
-    fig, ax = plt.subplots(figsize=(10, 5))
-    grays = np.linspace(0.2, 0.7, len(models))
-    for i, (model, gray) in enumerate(zip(models, grays)):
+    fig, ax = plt.subplots(figsize=(12, 5))
+    for i, model in enumerate(models):
         vals = [results[model][m] for m in metrics]
         bars = ax.bar(x + i * width, vals, width, label=model,
-                      color=str(gray), edgecolor="0.1")
+                      color=MODEL_COLORS[i % len(MODEL_COLORS)], edgecolor=COLOR_GRAY_DARK)
         for bar, val in zip(bars, vals):
             ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.003,
                     f"{val:.3f}", ha="center", va="bottom", fontsize=8)
@@ -51,13 +62,13 @@ def plot_radar(
     angles = [i / n * 2 * math.pi for i in range(n)]
     angles += angles[:1]
 
-    fig, ax = plt.subplots(figsize=(7, 7), subplot_kw=dict(polar=True))
-    grays = np.linspace(0.2, 0.7, len(models))
-    for model, gray in zip(models, grays):
+    fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
+    for i, model in enumerate(models):
+        color = MODEL_COLORS[i % len(MODEL_COLORS)]
         vals = [results[model][m] for m in metrics]
         vals += vals[:1]
-        ax.plot(angles, vals, color=str(gray), label=model, linewidth=1.5)
-        ax.fill(angles, vals, color=str(gray), alpha=0.1)
+        ax.plot(angles, vals, color=color, label=model, linewidth=1.5)
+        ax.fill(angles, vals, color=color, alpha=0.15)
 
     ax.set_xticks(angles[:-1])
     ax.set_xticklabels(metrics)
@@ -75,9 +86,8 @@ def plot_training_time(
     models = list(times.keys())
     vals = list(times.values())
 
-    fig, ax = plt.subplots(figsize=(6, 4))
-    grays = [str(g) for g in np.linspace(0.3, 0.7, len(models))]
-    bars = ax.bar(models, vals, color=grays, edgecolor="0.1")
+    fig, ax = plt.subplots(figsize=(10, 5))
+    bars = ax.bar(models, vals, color=MODEL_COLORS[:len(models)], edgecolor=COLOR_GRAY_DARK)
     for bar, val in zip(bars, vals):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.1,
                 f"{val:.1f}s", ha="center", va="bottom", fontsize=9)

@@ -11,7 +11,7 @@ import pandas as pd
 
 from isox_iot.analysis import architecture, comparison, dataset, feature, model
 from isox_iot.analysis.base import setup_style
-from isox_iot.data.loader import NBaIoTAdapter, WSNDSAdapter
+from isox_iot.data.loader import WSNDSAdapter
 
 
 def run_all() -> None:
@@ -26,75 +26,51 @@ def run_all() -> None:
     wsn_df = wsn_adapter.load("data/raw/WSN-DS.csv")
     all_paths.extend(dataset.generate_all_wsn_ds(wsn_df))
 
-    # Model performance (requires trained model)
+    # Load trained model, preprocessor, and saved test data
     print("Generating model performance charts...")
     cloud_model = joblib.load("models/cloud_xgboost.joblib")
     preprocessor = joblib.load("models/preprocessor.joblib")
+    X_test = np.load("models/X_test.npy")
+    y_test = np.load("models/y_test.npy")
 
-    label_col = wsn_adapter.get_label_column()
-    feature_cols = wsn_adapter.get_features()
-    X = wsn_df[feature_cols]
-    y = wsn_df[label_col]
-
-    X_processed = preprocessor.transform(X)
-    y_encoded = preprocessor.transform_y(y)
-    y_pred = cloud_model.predict(X_processed)
-    y_proba = cloud_model.predict_proba(X_processed)
+    # Evaluate on held-out test set ONLY (no data leakage)
+    y_pred = cloud_model.predict(X_test)
+    y_proba = cloud_model.predict_proba(X_test)
 
     class_names = list(preprocessor.label_encoder.classes_)
-    all_paths.extend(model.generate_all(y_encoded, y_pred, y_proba, class_names))
+    all_paths.extend(model.generate_all(y_test, y_pred, y_proba, class_names))
 
     # Feature importance
     print("Generating feature charts...")
+    feature_cols = wsn_adapter.get_features()
     importance = cloud_model.get_feature_importance(feature_cols)
-    all_paths.extend(feature.generate_all(X_processed, y_encoded, importance, class_names))
+    all_paths.extend(feature.generate_all(X_test, y_test, importance, class_names))
 
     # --- N-BaIoT ---
     print("Generating N-BaIoT charts...")
-    nbaiot_adapter = NBaIoTAdapter()
-    nbaiot_df = nbaiot_adapter.load("data/raw/N-BaIoT.csv")
+    nbaiot_df = pd.read_csv("data/raw/N-BaIoT.csv")
     all_paths.extend(dataset.generate_all_nbaiot(nbaiot_df))
 
-    # --- Comparison ---
+    # --- Comparison (use saved training metadata for fair comparison) ---
     print("Generating comparison charts...")
-    # Train RF for comparison
-    from sklearn.ensemble import RandomForestClassifier
-    from sklearn.model_selection import train_test_split
+    training_meta = joblib.load("models/training_meta.joblib")
+    all_results = training_meta["all_results"]
+    all_times = training_meta["all_times"]
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_processed, y_encoded, test_size=0.2, random_state=42, stratify=y_encoded,
-    )
+    # Build comparison results dict for the chart
+    comparison_results = {}
+    for name, res in all_results.items():
+        comparison_results[name] = {
+            "Accuracy": res["accuracy"],
+            "Precision": res["precision"],
+            "Recall": res["recall"],
+            "F1": res["f1"],
+        }
 
-    rf = RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1)
-    t_rf = time.time()
-    rf.fit(X_train, y_train)
-    rf_time = time.time() - t_rf
-
-    t_xgb = time.time()
-    xgb_pred = cloud_model.predict(X_test)
-    xgb_time = time.time() - t_xgb
-
-    from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-    rf_pred = rf.predict(X_test)
-
-    comparison_results = {
-        "XGBoost": {
-            "Accuracy": accuracy_score(y_test, xgb_pred),
-            "Precision": precision_score(y_test, xgb_pred, average="weighted", zero_division=0),
-            "Recall": recall_score(y_test, xgb_pred, average="weighted", zero_division=0),
-            "F1": f1_score(y_test, xgb_pred, average="weighted", zero_division=0),
-        },
-        "Random Forest": {
-            "Accuracy": accuracy_score(y_test, rf_pred),
-            "Precision": precision_score(y_test, rf_pred, average="weighted", zero_division=0),
-            "Recall": recall_score(y_test, rf_pred, average="weighted", zero_division=0),
-            "F1": f1_score(y_test, rf_pred, average="weighted", zero_division=0),
-        },
-    }
     all_paths.extend(comparison.generate_all(
         comparison_results,
-        {"XGBoost": xgb_time, "Random Forest": rf_time},
-        time_label="推理时间",
+        all_times,
+        time_label="训练时间",
     ))
 
     # --- Architecture ---

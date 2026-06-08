@@ -9,7 +9,10 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from isox_iot.analysis.base import save_fig, setup_style
+from isox_iot.analysis.base import (
+    COLOR_PRIMARY, COLOR_SECONDARY, COLOR_GRAY_DARK, COLOR_GRAY_LIGHT,
+    save_fig, setup_style,
+)
 
 
 def plot_class_distribution(
@@ -19,7 +22,7 @@ def plot_class_distribution(
     """Bar chart of class distribution."""
     counts = labels.value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(8, 5))
-    bars = ax.bar(range(len(counts)), counts.values, color="0.3", edgecolor="0.1")
+    bars = ax.bar(range(len(counts)), counts.values, color=COLOR_PRIMARY, edgecolor=COLOR_GRAY_DARK)
     ax.set_xticks(range(len(counts)))
     ax.set_xticklabels(counts.index, rotation=15, ha="right")
     ax.set_ylabel("样本数量")
@@ -37,10 +40,10 @@ def plot_class_pie(
     """Pie chart of class distribution."""
     counts = labels.value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(7, 7))
-    colors = [str(i / len(counts)) for i in range(len(counts))]
+    colors = [COLOR_PRIMARY, COLOR_SECONDARY, "#A8D4F0", "#F5A8A0", COLOR_GRAY_LIGHT]
     wedges, texts, autotexts = ax.pie(
         counts.values, labels=counts.index, autopct="%1.1f%%",
-        colors=colors, textprops={"fontsize": 10},
+        colors=colors[:len(counts)], textprops={"fontsize": 10},
     )
     ax.set_title("攻击类型占比")
     return save_fig(fig, f"{name_prefix}_class_pie", "dataset")
@@ -54,7 +57,7 @@ def plot_correlation_heatmap(
     corr = df.corr()
     fig, ax = plt.subplots(figsize=(12, 10))
     mask = np.triu(np.ones_like(corr, dtype=bool))
-    sns.heatmap(corr, mask=mask, cmap="gray", center=0,
+    sns.heatmap(corr, mask=mask, cmap="Blues", center=0,
                 square=True, linewidths=0.5, ax=ax,
                 cbar_kws={"shrink": 0.8})
     ax.set_title("特征相关性矩阵")
@@ -70,8 +73,8 @@ def plot_feature_boxplot(
     cols = df.columns[:max_features]
     fig, ax = plt.subplots(figsize=(14, 6))
     df[cols].boxplot(ax=ax, vert=True, patch_artist=True,
-                     boxprops=dict(facecolor="0.9", color="0.3"),
-                     medianprops=dict(color="0.0"))
+                     boxprops=dict(facecolor=COLOR_PRIMARY, alpha=0.6, edgecolor=COLOR_GRAY_DARK),
+                     medianprops=dict(color=COLOR_SECONDARY))
     ax.set_title("特征分布箱线图")
     ax.set_xlabel("特征")
     ax.set_ylabel("值")

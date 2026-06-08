@@ -11,12 +11,20 @@ import matplotlib.pyplot as plt
 
 OUTPUT_ROOT = Path("outputs/figures")
 
+# Color palette
+COLOR_PRIMARY = "#5B9BD5"      # 浅蓝色 - 主色调
+COLOR_SECONDARY = "#ED7D72"    # 浅红色 - 对比/强调
+COLOR_GRAY_DARK = "#404040"
+COLOR_GRAY_MID = "#808080"
+COLOR_GRAY_LIGHT = "#C0C0C0"
+COLOR_BG = "#F5F8FC"           # 浅蓝背景
+
 
 def setup_style() -> None:
     """Configure matplotlib for academic paper style."""
     plt.rcParams.update({
         "font.size": 12,
-        "font.family": "serif",
+        "font.family": "Microsoft YaHei",
         "axes.titlesize": 14,
         "axes.labelsize": 12,
         "axes.grid": False,
@@ -30,6 +38,8 @@ def setup_style() -> None:
         "savefig.bbox": "tight",
         "lines.linewidth": 1.5,
         "lines.markersize": 6,
+        "axes.facecolor": COLOR_BG,
+        "figure.facecolor": "white",
     })
 
 

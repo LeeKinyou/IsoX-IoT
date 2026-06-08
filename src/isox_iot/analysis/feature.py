@@ -10,7 +10,10 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
-from isox_iot.analysis.base import save_fig, setup_style
+from isox_iot.analysis.base import (
+    COLOR_PRIMARY, COLOR_SECONDARY, COLOR_GRAY_DARK,
+    save_fig, setup_style,
+)
 
 
 def plot_feature_importance(
@@ -21,7 +24,7 @@ def plot_feature_importance(
     """Feature importance bar chart (horizontal)."""
     top = importance.nlargest(top_n).sort_values()
     fig, ax = plt.subplots(figsize=(8, max(6, top_n * 0.35)))
-    ax.barh(range(len(top)), top.values, color="0.4", edgecolor="0.2")
+    ax.barh(range(len(top)), top.values, color=COLOR_PRIMARY, edgecolor=COLOR_GRAY_DARK)
     ax.set_yticks(range(len(top)))
     ax.set_yticklabels(top.index)
     ax.set_xlabel("重要性")
@@ -40,11 +43,11 @@ def plot_pca_2d(
     X_pca = pca.fit_transform(X)
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    grays = np.linspace(0.1, 0.8, len(class_names))
-    for i, (label, gray) in enumerate(zip(class_names, grays)):
+    colors = [COLOR_PRIMARY, COLOR_SECONDARY, "#A8D4F0", "#F5A8A0", "#6C8EBF"]
+    for i, label in enumerate(class_names):
         mask = y == i
         ax.scatter(X_pca[mask, 0], X_pca[mask, 1],
-                   c=str(gray), label=label, s=10, alpha=0.6)
+                   c=colors[i % len(colors)], label=label, s=10, alpha=0.6)
     ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%})")
     ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%})")
     ax.set_title("PCA 降维可视化")
@@ -70,11 +73,11 @@ def plot_tsne_2d(
     X_tsne = tsne.fit_transform(X_sample)
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    grays = np.linspace(0.1, 0.8, len(class_names))
-    for i, (label, gray) in enumerate(zip(class_names, grays)):
+    colors = [COLOR_PRIMARY, COLOR_SECONDARY, "#A8D4F0", "#F5A8A0", "#6C8EBF"]
+    for i, label in enumerate(class_names):
         mask = y_sample == i
         ax.scatter(X_tsne[mask, 0], X_tsne[mask, 1],
-                   c=str(gray), label=label, s=10, alpha=0.6)
+                   c=colors[i % len(colors)], label=label, s=10, alpha=0.6)
     ax.set_xlabel("t-SNE 1")
     ax.set_ylabel("t-SNE 2")
     ax.set_title("t-SNE 降维可视化")

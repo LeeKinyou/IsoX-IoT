@@ -8,7 +8,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
+from sklearn.svm import LinearSVC
+from sklearn.tree import DecisionTreeClassifier
 
 from isox_iot.cloud.evaluator import ModelEvaluator
 from isox_iot.cloud.random_forest import RandomForestAttackClassifier
@@ -44,7 +47,6 @@ def run_training(config_path: str = "config.yaml") -> None:
     label_col = adapter.get_label_column()
     has_labels = label_col in df.columns
 
-    # If adapter has no predefined features, use all columns except label
     if not feature_cols:
         if has_labels:
             feature_cols = [c for c in df.columns if c != label_col]
@@ -76,9 +78,7 @@ def run_training(config_path: str = "config.yaml") -> None:
             stratify=y_encoded,
         )
     else:
-        # Unsupervised: no labels, just preprocess features
         X_processed = preprocessor.fit_transform_X(X)
-
         X_train, X_test = train_test_split(
             X_processed,
             test_size=cfg.data.train_test_split,
@@ -87,6 +87,11 @@ def run_training(config_path: str = "config.yaml") -> None:
         y_train = y_test = None
 
     print(f"Train: {len(X_train)}, Test: {len(X_test)}\n")
+
+    # Save test data for later fair evaluation
+    np.save(models_dir / "X_test.npy", X_test)
+    if y_test is not None:
+        np.save(models_dir / "y_test.npy", y_test)
 
     # --- 3. Edge model: Isolation Forest ---
     print("Training Isolation Forest (edge)...")
@@ -99,58 +104,106 @@ def run_training(config_path: str = "config.yaml") -> None:
     edge_model.train(X_train)
     print(f"  Done in {time.time() - t0:.1f}s\n")
 
-    # --- 4. Cloud model (only if labels exist) ---
-    cloud_model = None
+    # --- 4. Cloud models (only if labels exist) ---
     if has_labels:
-        cloud_model_name = cfg.cloud.model.lower()
-        if cloud_model_name == "xgboost":
-            print(f"Training XGBoost (cloud, device={cfg.cloud.xgboost.device})...")
-            t0 = time.time()
-            cloud_model = XGBoostAttackClassifier(params={
-                "max_depth": cfg.cloud.xgboost.max_depth,
-                "learning_rate": cfg.cloud.xgboost.learning_rate,
-                "n_estimators": cfg.cloud.xgboost.n_estimators,
-                "device": cfg.cloud.xgboost.device,
-            })
-            cloud_model.train(X_train, y_train, X_val=X_test, y_val=y_test)
-            print(f"  Done in {time.time() - t0:.1f}s\n")
-        elif cloud_model_name == "random_forest":
-            print("Training Random Forest (cloud)...")
-            t0 = time.time()
-            cloud_model = RandomForestAttackClassifier(
-                n_estimators=cfg.cloud.random_forest.n_estimators,
-                random_state=cfg.data.random_state,
-            )
-            cloud_model.train(X_train, y_train)
-            print(f"  Done in {time.time() - t0:.1f}s\n")
-        else:
-            raise ValueError(f"Unknown cloud model: {cfg.cloud.model}")
-
-        # --- 5. Evaluate ---
         evaluator = ModelEvaluator()
-        y_pred = cloud_model.predict(X_test)
-        y_proba = cloud_model.predict_proba(X_test)
-        results = evaluator.evaluate(y_test, y_pred, y_proba)
+        all_results: dict[str, dict] = {}
+        all_times: dict[str, float] = {}
 
-        print("=" * 50)
-        print("Cloud Model Evaluation Results")
-        print("=" * 50)
-        print(f"Accuracy:  {results['accuracy']:.4f}")
-        print(f"Precision: {results['precision']:.4f}")
-        print(f"Recall:    {results['recall']:.4f}")
-        print(f"F1 Score:  {results['f1']:.4f}")
-        if "roc_auc" in results:
-            print(f"ROC AUC:   {results['roc_auc']:.4f}")
-        print(f"\n{results['classification_report']}")
+        # 4a. XGBoost
+        print(f"Training XGBoost (device={cfg.cloud.xgboost.device})...")
+        t0 = time.time()
+        xgb_model = XGBoostAttackClassifier(params={
+            "max_depth": cfg.cloud.xgboost.max_depth,
+            "learning_rate": cfg.cloud.xgboost.learning_rate,
+            "n_estimators": cfg.cloud.xgboost.n_estimators,
+            "device": cfg.cloud.xgboost.device,
+        })
+        xgb_model.train(X_train, y_train, X_val=X_test, y_val=y_test)
+        xgb_time = time.time() - t0
+        xgb_pred = xgb_model.predict(X_test)
+        xgb_proba = xgb_model.predict_proba(X_test)
+        all_results["XGBoost"] = evaluator.evaluate(y_test, xgb_pred, xgb_proba)
+        all_times["XGBoost"] = xgb_time
+        print(f"  Done in {xgb_time:.1f}s, Acc={all_results['XGBoost']['accuracy']:.4f}\n")
+
+        # 4b. Random Forest
+        print("Training Random Forest...")
+        t0 = time.time()
+        rf_model = RandomForestAttackClassifier(
+            n_estimators=cfg.cloud.random_forest.n_estimators,
+            random_state=cfg.data.random_state,
+        )
+        rf_model.train(X_train, y_train)
+        rf_time = time.time() - t0
+        rf_pred = rf_model.predict(X_test)
+        all_results["Random Forest"] = evaluator.evaluate(y_test, rf_pred)
+        all_times["Random Forest"] = rf_time
+        print(f"  Done in {rf_time:.1f}s, Acc={all_results['Random Forest']['accuracy']:.4f}\n")
+
+        # 4c. Decision Tree
+        print("Training Decision Tree...")
+        t0 = time.time()
+        dt_model = DecisionTreeClassifier(random_state=cfg.data.random_state)
+        dt_model.fit(X_train, y_train)
+        dt_time = time.time() - t0
+        dt_pred = dt_model.predict(X_test)
+        all_results["Decision Tree"] = evaluator.evaluate(y_test, dt_pred)
+        all_times["Decision Tree"] = dt_time
+        print(f"  Done in {dt_time:.1f}s, Acc={all_results['Decision Tree']['accuracy']:.4f}\n")
+
+        # 4d. Logistic Regression
+        print("Training Logistic Regression...")
+        t0 = time.time()
+        lr_model = LogisticRegression(
+            max_iter=1000,
+            random_state=cfg.data.random_state,
+            n_jobs=-1,
+        )
+        lr_model.fit(X_train, y_train)
+        lr_time = time.time() - t0
+        lr_pred = lr_model.predict(X_test)
+        all_results["Logistic Regression"] = evaluator.evaluate(y_test, lr_pred)
+        all_times["Logistic Regression"] = lr_time
+        print(f"  Done in {lr_time:.1f}s, Acc={all_results['Logistic Regression']['accuracy']:.4f}\n")
+
+        # 4e. SVM (LinearSVC for speed on large dataset)
+        print("Training SVM (LinearSVC)...")
+        t0 = time.time()
+        svm_model = LinearSVC(
+            random_state=cfg.data.random_state,
+            max_iter=2000,
+        )
+        svm_model.fit(X_train, y_train)
+        svm_time = time.time() - t0
+        svm_pred = svm_model.predict(X_test)
+        all_results["SVM"] = evaluator.evaluate(y_test, svm_pred)
+        all_times["SVM"] = svm_time
+        print(f"  Done in {svm_time:.1f}s, Acc={all_results['SVM']['accuracy']:.4f}\n")
+
+        # --- 5. Print comparison ---
+        print("=" * 60)
+        print("Model Comparison (on held-out test set)")
+        print("=" * 60)
+        comparison_df = evaluator.compare_models(all_results)
+        print(comparison_df.to_string())
+        print()
+
+        # --- 6. Save all models ---
+        joblib.dump(xgb_model, models_dir / "cloud_xgboost.joblib")
+        joblib.dump(rf_model, models_dir / "cloud_random_forest.joblib")
+        joblib.dump(dt_model, models_dir / "cloud_decision_tree.joblib")
+        joblib.dump(lr_model, models_dir / "cloud_logistic_regression.joblib")
+        joblib.dump(svm_model, models_dir / "cloud_svm.joblib")
+        # Save training metadata for run.py
+        joblib.dump({
+            "all_results": all_results,
+            "all_times": all_times,
+        }, models_dir / "training_meta.joblib")
     else:
         print("No labels available - skipping cloud model training.")
-        print("Only edge model (Isolation Forest) will be saved.\n")
 
-    # --- 6. Save models ---
     joblib.dump(edge_model, models_dir / "edge_isolation_forest.joblib")
-    if cloud_model is not None:
-        cloud_model_name = cfg.cloud.model.lower()
-        joblib.dump(cloud_model, models_dir / f"cloud_{cloud_model_name}.joblib")
     joblib.dump(preprocessor, models_dir / "preprocessor.joblib")
     print(f"Models saved to {models_dir}/")
 
