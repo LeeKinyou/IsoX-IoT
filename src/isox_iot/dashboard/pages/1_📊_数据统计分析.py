@@ -39,17 +39,17 @@ def render_sidebar() -> None:
 # ── Cached data loading ──
 
 @st.cache_data
-def load_dataset():
+def load_dataset() -> tuple[pd.DataFrame, list[str], str]:
     adapter = WSNDSAdapter()
     df = adapter.load("data/raw/WSN-DS.csv")
     return df, adapter.get_features(), adapter.get_label_column()
 
 @st.cache_data
-def load_training_meta():
+def load_training_meta() -> dict:
     return joblib.load("models/training_meta.joblib")
 
 @st.cache_data
-def load_model():
+def load_model() -> tuple:
     model = joblib.load("models/cloud_xgboost.joblib")
     preprocessor = joblib.load("models/preprocessor.joblib")
     if model is not None and hasattr(model, "model"):
@@ -57,7 +57,7 @@ def load_model():
     return model, preprocessor
 
 @st.cache_data
-def load_test_data():
+def load_test_data() -> tuple[np.ndarray, np.ndarray]:
     X_test = np.load("models/X_test.npy")
     y_test = np.load("models/y_test.npy")
     return X_test, y_test
@@ -398,14 +398,9 @@ def render_comparison() -> None:
             ))
         r_min = max(0, float(all_vals.min()) - 0.02)
         r_max = min(1.0, float(all_vals.max()) + 0.01)
+        plotly_layout(fig, 450, "雷达图对比")
         fig.update_layout(
             polar=dict(radialaxis=dict(visible=True, range=[r_min, r_max])),
-            height=450,
-        )
-        fig.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            font=dict(color=C_TEXT, family="Inter, sans-serif"),
-            legend=dict(font=dict(color=C_TEXT), bgcolor="rgba(0,0,0,0)"),
             margin=dict(l=60, r=60, t=40, b=40),
         )
         st.plotly_chart(fig, width="stretch")
