@@ -12,26 +12,24 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from isox_iot.dashboard.glass import (
-    ATTACK_COLORS, C_GREEN, C_ORANGE, C_PRIMARY, C_RED, C_TEXT,
-    C_TEXT_DIM, inject_glass_css, plotly_layout,
+    C_GREEN, C_ORANGE, C_PRIMARY, C_RED, C_TEXT,
+    inject_glass_css, plotly_layout,
 )
 from isox_iot.dashboard.simulation import SimulationEngine, SimulationState
 
 
 # ── Sidebar ──
 
-def render_sidebar():
+def render_sidebar() -> None:
     with st.sidebar:
         st.markdown("""
         <div class="sidebar-logo">
             <h2>IsoX-IoT</h2>
             <p>IoT Intrusion Detection System</p>
         </div>
-        <div class="sidebar-nav">
-            <a href="/" class="active">🛡️ 态势感知</a>
-            <a href="/数据统计分析">📊 数据统计分析</a>
-        </div>
         """, unsafe_allow_html=True)
+        st.page_link("app.py", label="态势感知", icon="🛡️")
+        st.page_link("pages/1_📊_数据统计分析.py", label="数据统计分析", icon="📊")
 
 
 # ── Engine ──
@@ -56,14 +54,14 @@ def init_engine() -> SimulationEngine:
 
 # ── Header ──
 
-def render_header():
+def render_header() -> None:
     st.markdown("## 🛡️ 态势感知系统")
     st.caption("Device → MQTT → Edge(Isolation Forest) → MQTT → Cloud(XGBoost)")
 
 
 # ── KPI ──
 
-def render_kpi(state: SimulationState, engine: SimulationEngine):
+def render_kpi(state: SimulationState, engine: SimulationEngine) -> None:
     stats = engine.total_stats
     c1, c2, c3, c4, c5, c6 = st.columns(6)
     c1.metric("仿真轮次", f"{stats['ticks']}")
@@ -76,7 +74,7 @@ def render_kpi(state: SimulationState, engine: SimulationEngine):
 
 # ── Pipeline Flow (Sankey) ──
 
-def render_pipeline_flow(state: SimulationState):
+def render_pipeline_flow(state: SimulationState) -> None:
     device_n = state.n_devices_sent
     edge_in = state.edge_received
     edge_out = state.edge_filtered
@@ -116,7 +114,7 @@ def render_pipeline_flow(state: SimulationState):
 
 # ── MQTT Log ──
 
-def render_mqtt_log(state: SimulationState):
+def render_mqtt_log(state: SimulationState) -> None:
     if not state.mqtt_log:
         st.info("尚未运行仿真，点击「运行一轮」开始")
         return
@@ -136,7 +134,7 @@ def render_mqtt_log(state: SimulationState):
 
 # ── Topology ──
 
-def render_topology(state: SimulationState):
+def render_topology(state: SimulationState) -> None:
     if state.device_df is None:
         return
 
@@ -152,9 +150,11 @@ def render_topology(state: SimulationState):
     for i, row in df.iterrows():
         atk = row["Attack type"]
         if atk == "Normal":
-            normal_x.append(xs[i]); normal_y.append(ys[i])
+            normal_x.append(xs[i])
+            normal_y.append(ys[i])
         else:
-            anomaly_x.append(xs[i]); anomaly_y.append(ys[i])
+            anomaly_x.append(xs[i])
+            anomaly_y.append(ys[i])
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(
@@ -178,7 +178,7 @@ def render_topology(state: SimulationState):
 
 # ── Cloud Results ──
 
-def render_cloud_results(state: SimulationState):
+def render_cloud_results(state: SimulationState) -> None:
     if not state.cloud_results:
         st.info("本轮无异常流量到达云端")
         return
@@ -186,7 +186,7 @@ def render_cloud_results(state: SimulationState):
     for r in state.cloud_results:
         correct = r["prediction"] == r["true_label"]
         icon = "✓" if correct else "✗"
-        st.write(
+        st.markdown(
             f"{icon} **Node {r['node_id']}** | "
             f"真实: {r['true_label']} → 预测: **{r['prediction']}** | "
             f"置信度: {r['confidence']:.1%}"
@@ -195,7 +195,7 @@ def render_cloud_results(state: SimulationState):
 
 # ── Stats Trend ──
 
-def render_stats_trend(engine: SimulationEngine):
+def render_stats_trend(engine: SimulationEngine) -> None:
     stats = engine.total_stats
     if stats["ticks"] == 0:
         st.info("点击「运行一轮」开始仿真")
@@ -230,7 +230,7 @@ def render_stats_trend(engine: SimulationEngine):
 
 # ── Main ──
 
-def main():
+def main() -> None:
     st.set_page_config(page_title="IsoX-IoT", layout="wide", initial_sidebar_state="expanded")
     inject_glass_css(sidebar_active="dashboard")
     render_sidebar()
