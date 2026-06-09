@@ -40,11 +40,11 @@ def glass_icon(name: str, size: int = 16, color: str | None = None) -> str:
     path_data = LUCIDE_ICONS.get(name, "")
     if not path_data:
         return ""
-    stroke = f' stroke="{color}"' if color else ""
+    stroke_color = color if color else "currentColor"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
-        f'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-        f'stroke-linecap="round" stroke-linejoin="round"{stroke}>{path_data}</svg>'
+        f'viewBox="0 0 24 24" fill="none" stroke="{stroke_color}" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round">{path_data}</svg>'
     )
 
 
