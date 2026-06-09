@@ -275,6 +275,39 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         stroke: {C_PRIMARY};
     }}
 
+    /* Center content inside glass cards */
+    .glass-card [data-testid="stVerticalBlock"] {{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }}
+
+    .glass-card [data-testid="stPlotlyChart"],
+    .glass-card [data-testid="stDataFrame"],
+    .glass-card [data-testid="stTable"],
+    .glass-card [data-testid="stImage"] {{
+        width: 100%;
+    }}
+
+    .glass-card [data-testid="stHorizontalBlock"] {{
+        justify-content: center;
+        width: 100%;
+    }}
+
+    .glass-card .stAlert {{
+        text-align: center;
+    }}
+
+    /* Glass-card closing marker — invisible */
+    .glass-card-end {{
+        height: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        overflow: hidden;
+    }}
+
     /* ── Liquid Glass KPI Cards ── */
     [data-testid="stMetric"] {{
         position: relative;
@@ -493,6 +526,71 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
     }}
     </style>
     """, unsafe_allow_html=True)
+
+
+def inject_glass_js() -> None:
+    """Inject JavaScript to move Streamlit blocks inside glass-card divs.
+
+    Streamlit renders each st.markdown() as an isolated DOM block. The browser
+    auto-closes HTML divs across block boundaries, so <div class="glass-card">
+    only wraps the <h3>, not subsequent Streamlit components. This script uses
+    a MutationObserver to retroactively move sibling blocks into the glass-card
+    div, creating proper card containers.
+
+    Call this ONCE at the END of the page, after all glass-card sections.
+    """
+    import streamlit as st
+
+    st.html("""
+    <script>
+    (function() {
+        function processGlassCards() {
+            document.querySelectorAll('.glass-card').forEach(function(card) {
+                if (card.dataset.glassProcessed) return;
+
+                var parent = card.closest('[data-testid="stVerticalBlock"]');
+                if (!parent) return;
+
+                var grandparent = parent.parentElement;
+                if (!grandparent) return;
+
+                // Collect sibling blocks after the card until the closing marker
+                var block = parent.nextElementSibling;
+                var toMove = [];
+                while (block) {
+                    var marker = block.querySelector('.glass-card-end');
+                    if (marker) {
+                        block.remove();
+                        break;
+                    }
+                    // Stop if we hit another glass-card opening
+                    if (block.querySelector('.glass-card') && block.querySelector('.glass-card') !== card) {
+                        break;
+                    }
+                    toMove.push(block);
+                    block = block.nextElementSibling;
+                }
+
+                // Move collected blocks into the card
+                toMove.forEach(function(el) {
+                    card.appendChild(el);
+                });
+
+                card.dataset.glassProcessed = 'true';
+            });
+        }
+
+        // Run on DOM mutations
+        var observer = new MutationObserver(function() {
+            processGlassCards();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        // Also run immediately in case content is already loaded
+        processGlassCards();
+    })();
+    </script>
+    """, unsafe_allow_javascript=True)
 
 
 def plotly_layout(fig: go.Figure, height: int = 400, title: str | None = None) -> go.Figure:

@@ -13,7 +13,7 @@ import streamlit as st
 
 from isox_iot.dashboard.glass import (
     C_GREEN, C_ORANGE, C_PRIMARY, C_RED, C_TEXT,
-    glass_icon, inject_glass_css, plotly_layout,
+    glass_icon, inject_glass_css, inject_glass_js, plotly_layout,
 )
 from isox_iot.dashboard.simulation import SimulationEngine, SimulationState
 
@@ -272,30 +272,32 @@ def main() -> None:
     with st.container():
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
         render_pipeline_flow(state)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Three-column grid: MQTT log, topology, cloud results
     col1, col2, col3 = st.columns(3)
     with col1:
         st.markdown(f'<div class="glass-card"><h3>{glass_icon("radio")} MQTT 通信日志</h3>', unsafe_allow_html=True)
         render_mqtt_log(state)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown(f'<div class="glass-card"><h3>{glass_icon("network")} 终端拓扑</h3>', unsafe_allow_html=True)
         render_topology(state)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col3:
         st.markdown(f'<div class="glass-card"><h3>{glass_icon("cloud")} 云端检测结果</h3>', unsafe_allow_html=True)
         render_cloud_results(state)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Stats trend
     with st.container():
         st.markdown(f'<div class="glass-card"><h3>{glass_icon("bar-chart-3")} 累计统计</h3>', unsafe_allow_html=True)
         render_stats_trend(engine)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
+
+    inject_glass_js()
 
 
 if __name__ == "__main__":

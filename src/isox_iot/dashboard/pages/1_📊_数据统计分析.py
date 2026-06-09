@@ -17,7 +17,7 @@ from sklearn.manifold import TSNE
 from isox_iot.dashboard.glass import (
     ATTACK_COLORS, C_GREEN, C_ORANGE, C_PRIMARY, C_RED,
     C_TEXT, C_TEXT_DIM, MODEL_COLORS,
-    glass_icon, inject_glass_css, plotly_layout,
+    glass_icon, inject_glass_css, inject_glass_js, plotly_layout,
 )
 from isox_iot.data.loader import WSNDSAdapter
 
@@ -121,7 +121,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
         plotly_layout(fig, 400, "攻击类型分布")
         fig.update_layout(xaxis_title="类型", yaxis_title="样本数")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
@@ -133,7 +133,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
         )])
         plotly_layout(fig, 400, "攻击类型占比")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Feature statistics
     st.markdown('<div class="glass-card"><h3>特征统计摘要</h3>', unsafe_allow_html=True)
@@ -143,7 +143,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
         feat_df.style.format("{:.2f}").background_gradient(subset=["mean", "std"], cmap="Blues"),
         width="stretch", height=350,
     )
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Correlation heatmap
     st.markdown('<div class="glass-card"><h3>特征相关性矩阵</h3>', unsafe_allow_html=True)
@@ -156,7 +156,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
     ))
     plotly_layout(fig, 650, "Pearson 相关系数热力图")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Feature boxplots
     st.markdown('<div class="glass-card"><h3>特征分布箱线图</h3>', unsafe_allow_html=True)
@@ -175,7 +175,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
     plotly_layout(fig, 450, "特征归一化分布 (Min-Max)")
     fig.update_layout(yaxis_title="归一化值")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Model Evaluation ──
@@ -208,7 +208,7 @@ def render_model_eval() -> None:
         plotly_layout(fig, 450)
         fig.update_layout(xaxis_title="预测", yaxis_title="真实")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown('<div class="glass-card"><h3>各类别指标</h3>', unsafe_allow_html=True)
@@ -223,7 +223,7 @@ def render_model_eval() -> None:
         plotly_layout(fig, 450, "Precision / Recall / F1")
         fig.update_layout(barmode="group", yaxis_title="分数")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # ROC curves
     st.markdown('<div class="glass-card"><h3>ROC 曲线 (One-vs-Rest)</h3>', unsafe_allow_html=True)
@@ -243,7 +243,7 @@ def render_model_eval() -> None:
     plotly_layout(fig, 450)
     fig.update_layout(xaxis_title="FPR", yaxis_title="TPR")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Edge IF ──
@@ -277,7 +277,7 @@ def render_edge() -> None:
         plotly_layout(fig, 400)
         fig.update_layout(xaxis_title="预测", yaxis_title="真实")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown('<div class="glass-card"><h3>IF 评估指标</h3>', unsafe_allow_html=True)
@@ -298,7 +298,7 @@ def render_edge() -> None:
             filter_rate = if_eval.get("filter_rate", 0)
             st.metric("过滤率", f"{filter_rate:.1%}")
             st.caption("边缘网关使用 Isolation Forest 进行二分类粗过滤")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Features ──
@@ -323,7 +323,7 @@ def render_features() -> None:
     plotly_layout(fig, 500, "XGBoost Gain")
     fig.update_layout(xaxis_title="重要性")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     class_names = list(preprocessor.label_encoder.classes_)
 
@@ -345,7 +345,7 @@ def render_features() -> None:
         plotly_layout(fig, 450, f"PCA (解释方差: {pca.explained_variance_ratio_.sum():.1%})")
         fig.update_layout(xaxis_title="PC1", yaxis_title="PC2")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown('<div class="glass-card"><h3>t-SNE 2D 降维</h3>', unsafe_allow_html=True)
@@ -363,7 +363,7 @@ def render_features() -> None:
         plotly_layout(fig, 450, "t-SNE 2D 可视化")
         fig.update_layout(xaxis_title="dim1", yaxis_title="dim2")
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Comparison ──
@@ -407,7 +407,7 @@ def render_comparison() -> None:
         plotly_layout(fig, 450)
         fig.update_layout(barmode="group", yaxis_title="分数", yaxis_range=[y_min, y_max])
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     with col2:
         st.markdown('<div class="glass-card"><h3>雷达图对比</h3>', unsafe_allow_html=True)
@@ -429,7 +429,7 @@ def render_comparison() -> None:
             margin=dict(l=60, r=60, t=40, b=40),
         )
         st.plotly_chart(fig, width="stretch")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Training time
     st.markdown('<div class="glass-card"><h3>训练时间对比</h3>', unsafe_allow_html=True)
@@ -444,7 +444,7 @@ def render_comparison() -> None:
     plotly_layout(fig, 350, "训练时间")
     fig.update_layout(yaxis_title="秒")
     st.plotly_chart(fig, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
     # Detailed table
     st.markdown('<div class="glass-card"><h3>详细评估指标</h3>', unsafe_allow_html=True)
@@ -454,7 +454,7 @@ def render_comparison() -> None:
         ),
         width="stretch",
     )
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Architecture ──
@@ -470,7 +470,7 @@ def render_architecture() -> None:
             st.image(str(p), width="stretch")
         else:
             st.info("架构图未生成，请先运行 python -m isox_iot.analysis.run")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
     with col2:
         st.markdown('<div class="glass-card"><h3>数据流水线</h3>', unsafe_allow_html=True)
         p = fig_dir / "data_pipeline.png"
@@ -478,7 +478,7 @@ def render_architecture() -> None:
             st.image(str(p), width="stretch")
         else:
             st.info("流水线图未生成")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.markdown('<div class="glass-card-end"></div></div>', unsafe_allow_html=True)
 
 
 # ── Main ──
@@ -536,6 +536,8 @@ def main() -> None:
             st.info("请先训练模型")
     with tab6:
         render_architecture()
+
+    inject_glass_js()
 
 
 if __name__ == "__main__":
