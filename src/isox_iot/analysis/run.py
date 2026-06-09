@@ -9,7 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from isox_iot.analysis import architecture, comparison, dataset, feature, model
+from isox_iot.analysis import architecture, comparison, dataset, edge, feature, model
 from isox_iot.analysis.base import setup_style
 from isox_iot.data.loader import WSNDSAdapter
 
@@ -40,20 +40,20 @@ def run_all() -> None:
     class_names = list(preprocessor.label_encoder.classes_)
     all_paths.extend(model.generate_all(y_test, y_pred, y_proba, class_names))
 
+    # Edge model (IF) evaluation
+    print("Generating IF evaluation charts...")
+    training_meta = joblib.load("models/training_meta.joblib")
+    y_pred_if = training_meta["y_pred_if"]
+    all_paths.extend(edge.generate_all(y_test, y_pred_if, X_test))
+
     # Feature importance
     print("Generating feature charts...")
     feature_cols = wsn_adapter.get_features()
     importance = cloud_model.get_feature_importance(feature_cols)
     all_paths.extend(feature.generate_all(X_test, y_test, importance, class_names))
 
-    # --- N-BaIoT ---
-    print("Generating N-BaIoT charts...")
-    nbaiot_df = pd.read_csv("data/raw/N-BaIoT.csv")
-    all_paths.extend(dataset.generate_all_nbaiot(nbaiot_df))
-
     # --- Comparison (use saved training metadata for fair comparison) ---
     print("Generating comparison charts...")
-    training_meta = joblib.load("models/training_meta.joblib")
     all_results = training_meta["all_results"]
     all_times = training_meta["all_times"]
 

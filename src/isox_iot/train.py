@@ -8,23 +8,29 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neural_network import MLPClassifier
 from sklearn.svm import LinearSVC
 from sklearn.tree import DecisionTreeClassifier
 
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
+
 from isox_iot.cloud.evaluator import ModelEvaluator
-from isox_iot.cloud.random_forest import RandomForestAttackClassifier
 from isox_iot.cloud.xgboost_classifier import XGBoostAttackClassifier
 from isox_iot.config import Config
-from isox_iot.data.loader import NBaIoTAdapter, WSNDSAdapter
+from isox_iot.data.loader import WSNDSAdapter
 from isox_iot.data.preprocessor import DataPreprocessor
 from isox_iot.edge.isolation_forest import IsolationForestDetector
 
 
 DATASET_MAP = {
     "wsn-ds": (WSNDSAdapter, "data/raw/WSN-DS.csv"),
-    "n-baivot": (NBaIoTAdapter, "data/raw/N-BaIoT.csv"),
 }
 
 
@@ -102,7 +108,27 @@ def run_training(config_path: str = "config.yaml") -> None:
         random_state=cfg.data.random_state,
     )
     edge_model.train(X_train)
-    print(f"  Done in {time.time() - t0:.1f}s\n")
+    if_time = time.time() - t0
+    print(f"  Done in {if_time:.1f}s")
+
+    # Evaluate IF on test set (binary: normal vs attack)
+    if has_labels:
+        y_pred_if = edge_model.predict(X_test)
+        y_binary = (y_test != 0).astype(int)  # 0=Normal, 1+=attack
+        y_pred_binary = (y_pred_if == -1).astype(int)  # -1→1 (attack), 1→0 (normal)
+
+        if_eval = {
+            "accuracy": accuracy_score(y_binary, y_pred_binary),
+            "precision": precision_score(y_binary, y_pred_binary, zero_division=0),
+            "recall": recall_score(y_binary, y_pred_binary, zero_division=0),
+            "f1": f1_score(y_binary, y_pred_binary, zero_division=0),
+            "filter_rate": y_pred_binary.mean(),
+            "time": if_time,
+        }
+        print(f"  IF Evaluation (binary): Acc={if_eval['accuracy']:.4f}, "
+              f"P={if_eval['precision']:.4f}, R={if_eval['recall']:.4f}, "
+              f"F1={if_eval['f1']:.4f}, Filter={if_eval['filter_rate']:.1%}")
+    print()
 
     # --- 4. Cloud models (only if labels exist) ---
     if has_labels:
@@ -127,21 +153,7 @@ def run_training(config_path: str = "config.yaml") -> None:
         all_times["XGBoost"] = xgb_time
         print(f"  Done in {xgb_time:.1f}s, Acc={all_results['XGBoost']['accuracy']:.4f}\n")
 
-        # 4b. Random Forest
-        print("Training Random Forest...")
-        t0 = time.time()
-        rf_model = RandomForestAttackClassifier(
-            n_estimators=cfg.cloud.random_forest.n_estimators,
-            random_state=cfg.data.random_state,
-        )
-        rf_model.train(X_train, y_train)
-        rf_time = time.time() - t0
-        rf_pred = rf_model.predict(X_test)
-        all_results["Random Forest"] = evaluator.evaluate(y_test, rf_pred)
-        all_times["Random Forest"] = rf_time
-        print(f"  Done in {rf_time:.1f}s, Acc={all_results['Random Forest']['accuracy']:.4f}\n")
-
-        # 4c. Decision Tree
+        # 4b. Decision Tree
         print("Training Decision Tree...")
         t0 = time.time()
         dt_model = DecisionTreeClassifier(random_state=cfg.data.random_state)
@@ -152,22 +164,7 @@ def run_training(config_path: str = "config.yaml") -> None:
         all_times["Decision Tree"] = dt_time
         print(f"  Done in {dt_time:.1f}s, Acc={all_results['Decision Tree']['accuracy']:.4f}\n")
 
-        # 4d. Logistic Regression
-        print("Training Logistic Regression...")
-        t0 = time.time()
-        lr_model = LogisticRegression(
-            max_iter=1000,
-            random_state=cfg.data.random_state,
-            n_jobs=-1,
-        )
-        lr_model.fit(X_train, y_train)
-        lr_time = time.time() - t0
-        lr_pred = lr_model.predict(X_test)
-        all_results["Logistic Regression"] = evaluator.evaluate(y_test, lr_pred)
-        all_times["Logistic Regression"] = lr_time
-        print(f"  Done in {lr_time:.1f}s, Acc={all_results['Logistic Regression']['accuracy']:.4f}\n")
-
-        # 4e. SVM (LinearSVC for speed on large dataset)
+        # 4c. SVM (LinearSVC for speed on large dataset)
         print("Training SVM (LinearSVC)...")
         t0 = time.time()
         svm_model = LinearSVC(
@@ -181,6 +178,45 @@ def run_training(config_path: str = "config.yaml") -> None:
         all_times["SVM"] = svm_time
         print(f"  Done in {svm_time:.1f}s, Acc={all_results['SVM']['accuracy']:.4f}\n")
 
+        # 4d. MLP (Deep Neural Network, 5 hidden layers)
+        print("Training MLP (Deep NN, 5 hidden layers: 512-256-128-64-32)...")
+        t0 = time.time()
+        mlp_model = MLPClassifier(
+            hidden_layer_sizes=(512, 256, 128, 64, 32),
+            activation="relu",
+            solver="adam",
+            alpha=0.0001,
+            batch_size=256,
+            learning_rate="adaptive",
+            learning_rate_init=0.001,
+            max_iter=200,
+            early_stopping=True,
+            validation_fraction=0.1,
+            n_iter_no_change=10,
+            random_state=cfg.data.random_state,
+            verbose=False,
+        )
+        mlp_model.fit(X_train, y_train)
+        mlp_time = time.time() - t0
+        mlp_pred = mlp_model.predict(X_test)
+        mlp_proba = mlp_model.predict_proba(X_test)
+        all_results["MLP"] = evaluator.evaluate(y_test, mlp_pred, mlp_proba)
+        all_times["MLP"] = mlp_time
+        print(f"  Done in {mlp_time:.1f}s, Acc={all_results['MLP']['accuracy']:.4f}")
+        print(f"  Iterations: {mlp_model.n_iter_}, Loss: {mlp_model.loss_:.6f}\n")
+
+        # 4e. Gaussian Naive Bayes
+        print("Training Gaussian Naive Bayes...")
+        t0 = time.time()
+        gnb_model = GaussianNB()
+        gnb_model.fit(X_train, y_train)
+        gnb_time = time.time() - t0
+        gnb_pred = gnb_model.predict(X_test)
+        gnb_proba = gnb_model.predict_proba(X_test)
+        all_results["Naive Bayes"] = evaluator.evaluate(y_test, gnb_pred, gnb_proba)
+        all_times["Naive Bayes"] = gnb_time
+        print(f"  Done in {gnb_time:.1f}s, Acc={all_results['Naive Bayes']['accuracy']:.4f}\n")
+
         # --- 5. Print comparison ---
         print("=" * 60)
         print("Model Comparison (on held-out test set)")
@@ -191,14 +227,16 @@ def run_training(config_path: str = "config.yaml") -> None:
 
         # --- 6. Save all models ---
         joblib.dump(xgb_model, models_dir / "cloud_xgboost.joblib")
-        joblib.dump(rf_model, models_dir / "cloud_random_forest.joblib")
         joblib.dump(dt_model, models_dir / "cloud_decision_tree.joblib")
-        joblib.dump(lr_model, models_dir / "cloud_logistic_regression.joblib")
         joblib.dump(svm_model, models_dir / "cloud_svm.joblib")
+        joblib.dump(mlp_model, models_dir / "cloud_mlp.joblib")
+        joblib.dump(gnb_model, models_dir / "cloud_naive_bayes.joblib")
         # Save training metadata for run.py
         joblib.dump({
             "all_results": all_results,
             "all_times": all_times,
+            "if_eval": if_eval,
+            "y_pred_if": y_pred_if,
         }, models_dir / "training_meta.joblib")
     else:
         print("No labels available - skipping cloud model training.")

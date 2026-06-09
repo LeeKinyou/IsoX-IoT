@@ -36,7 +36,7 @@ def plot_system_architecture() -> Path:
                                           facecolor=COLOR_SECONDARY, alpha=0.3, edgecolor=COLOR_SECONDARY, linewidth=1.5)
     ax.add_patch(cloud_rect)
     ax.text(9.25, 5.6, "云端层", ha="center", fontsize=13, fontweight="bold")
-    ax.text(9.25, 5.1, "XGBoost / RF", ha="center", fontsize=11)
+    ax.text(9.25, 5.1, "XGBoost / MLP", ha="center", fontsize=11)
     ax.text(9.25, 4.6, "攻击分类 + 精细识别", ha="center", fontsize=10, color=COLOR_GRAY_MID)
 
     # Data source
@@ -44,7 +44,7 @@ def plot_system_architecture() -> Path:
                                          facecolor="#E8F0FE", edgecolor=COLOR_PRIMARY, linewidth=1.5)
     ax.add_patch(data_rect)
     ax.text(6, 2.1, "IoT 设备 / 网络流量数据", ha="center", fontsize=12)
-    ax.text(6, 1.5, "WSN-DS / N-BaIoT", ha="center", fontsize=10, color=COLOR_GRAY_MID)
+    ax.text(6, 1.5, "WSN-DS", ha="center", fontsize=10, color=COLOR_GRAY_MID)
 
     # Arrows
     ax.annotate("", xy=(5, 5), xytext=(6, 2.5),
@@ -70,7 +70,7 @@ def plot_data_pipeline() -> Path:
         ("特征缩放", "StandardScaler"),
         ("标签编码", "LabelEncoder"),
         ("训练/测试划分", "80/20 Split"),
-        ("模型训练", "XGBoost/RF"),
+        ("模型训练", "XGBoost"),
         ("评估", "Acc/F1/ROC"),
     ]
 
