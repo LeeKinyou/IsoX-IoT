@@ -103,12 +103,13 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         max-width: 100%;
     }}
 
-    /* ── Sidebar ── */
+    /* ── Liquid Glass Sidebar ── */
     [data-testid="stSidebar"] {{
-        background: rgba(13, 27, 42, 0.85);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        border-right: 1px solid {C_GLASS_BORDER};
+        background: linear-gradient(180deg, rgba(13, 27, 42, 0.9), rgba(10, 10, 26, 0.95));
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
     }}
 
     [data-testid="stSidebar"] .block-container {{
@@ -167,22 +168,63 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         border: 1px solid rgba(0, 212, 255, 0.2);
     }}
 
-    /* ── Glass Card ── */
+    /* ── Liquid Glass Card ── */
     .glass-card {{
-        background: {C_GLASS};
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid {C_GLASS_BORDER};
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 180, 255, 0.03), rgba(255, 255, 255, 0.06));
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid transparent;
         border-radius: 16px;
         padding: 1.5rem;
         margin-bottom: 1rem;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+            0 8px 32px rgba(0, 0, 0, 0.3),
+            0 0 0 1px rgba(255, 255, 255, 0.05);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }}
+
+    .glass-card::before {{
+        content: '';
+        position: absolute;
+        top: 0; left: 20%; right: 20%;
+        height: 1px;
+        background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.15) 20%,
+            rgba(255, 255, 255, 0.3) 50%,
+            rgba(255, 255, 255, 0.15) 80%,
+            transparent 100%);
+        border-radius: 16px 16px 0 0;
+        pointer-events: none;
+        z-index: 1;
+    }}
+
+    .glass-card::after {{
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        padding: 1px;
+        background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.12) 0%,
+            rgba(255, 255, 255, 0.04) 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: 1;
     }}
 
     .glass-card:hover {{
-        transform: translateY(-2px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px) scale(1.005);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+            0 12px 40px rgba(0, 0, 0, 0.4),
+            0 0 0 1px rgba(255, 255, 255, 0.08);
     }}
 
     .glass-card h3 {{
@@ -190,23 +232,55 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         font-size: 1rem !important;
         font-weight: 600 !important;
         margin: 0 0 1rem 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }}
 
-    /* ── KPI Cards ── */
+    .glass-card h3 svg {{
+        flex-shrink: 0;
+        stroke: {C_PRIMARY};
+    }}
+
+    /* ── Liquid Glass KPI Cards ── */
     [data-testid="stMetric"] {{
-        background: {C_GLASS};
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid {C_GLASS_BORDER};
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 180, 255, 0.03), rgba(255, 255, 255, 0.06));
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid transparent;
         border-radius: 14px;
         padding: 16px 20px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+            0 8px 32px rgba(0, 0, 0, 0.3),
+            0 0 0 1px rgba(255, 255, 255, 0.05);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }}
+
+    [data-testid="stMetric"]::before {{
+        content: '';
+        position: absolute;
+        top: 0; left: 15%; right: 15%;
+        height: 1px;
+        background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.15) 20%,
+            rgba(255, 255, 255, 0.3) 50%,
+            rgba(255, 255, 255, 0.15) 80%,
+            transparent 100%);
+        border-radius: 14px 14px 0 0;
+        pointer-events: none;
     }}
 
     [data-testid="stMetric"]:hover {{
-        transform: translateY(-2px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px) scale(1.005);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+            0 12px 40px rgba(0, 0, 0, 0.4),
+            0 0 0 1px rgba(255, 255, 255, 0.08);
     }}
 
     [data-testid="stMetric"] label {{
@@ -225,15 +299,20 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         font-size: 0.8rem !important;
     }}
 
-    /* ── Tabs ── */
+    /* ── Liquid Glass Tabs ── */
     .stTabs [data-baseweb="tab-list"] {{
-        background: {C_GLASS};
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid {C_GLASS_BORDER};
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 180, 255, 0.03), rgba(255, 255, 255, 0.06));
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid transparent;
         border-radius: 12px;
         padding: 4px;
         gap: 4px;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 4px 16px rgba(0, 0, 0, 0.2),
+            0 0 0 1px rgba(255, 255, 255, 0.05);
     }}
 
     .stTabs [data-baseweb="tab"] {{
@@ -247,14 +326,14 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
     }}
 
     .stTabs [data-baseweb="tab"]:hover {{
-        background: {C_GLASS_HOVER};
+        background: rgba(255, 255, 255, 0.06);
         color: {C_TEXT};
     }}
 
     .stTabs [aria-selected="true"] {{
         background: rgba(0, 212, 255, 0.12) !important;
         color: {C_PRIMARY} !important;
-        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.2);
     }}
 
     .stTabs [data-baseweb="tab-highlight"] {{
@@ -265,21 +344,27 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         display: none;
     }}
 
-    /* ── Buttons ── */
+    /* ── Liquid Glass Buttons ── */
     .stButton > button {{
-        background: rgba(0, 212, 255, 0.12);
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 180, 255, 0.08), rgba(0, 212, 255, 0.12));
         color: {C_PRIMARY};
-        border: 1px solid rgba(0, 212, 255, 0.25);
+        border: 1px solid rgba(0, 212, 255, 0.2);
         border-radius: 12px;
         padding: 0.5rem 1.5rem;
         font-weight: 600;
-        transition: all 0.2s ease;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 4px 16px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }}
 
     .stButton > button:hover {{
-        background: rgba(0, 212, 255, 0.2);
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 212, 255, 0.2));
         transform: translateY(-1px);
-        box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            0 6px 20px rgba(0, 212, 255, 0.25);
     }}
 
     .stButton > button[kind="primary"],
@@ -287,12 +372,17 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         background: linear-gradient(135deg, {C_PRIMARY}, #0088cc);
         color: #000;
         border: none;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 4px 20px rgba(0, 212, 255, 0.3);
     }}
 
     .stButton > button[kind="primary"]:hover,
     .stButton > button[data-testid="stBaseButton-primary"]:hover {{
         background: linear-gradient(135deg, #00e5ff, {C_PRIMARY});
-        box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.25),
+            0 6px 24px rgba(0, 212, 255, 0.45);
     }}
 
     /* ── Headings ── */
@@ -357,6 +447,16 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
     .stLinkButton > a:hover {{
         background: rgba(0, 212, 255, 0.2);
         box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+    }}
+
+    /* ── Glass Icon Utility ── */
+    .glass-icon {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: middle;
+        stroke: currentColor;
+        flex-shrink: 0;
     }}
     </style>
     """, unsafe_allow_html=True)
