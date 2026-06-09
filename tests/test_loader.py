@@ -8,18 +8,27 @@ from isox_iot.exceptions import DatasetLoadError
 class TestWSNDSAdapter:
     def test_get_label_column(self):
         adapter = WSNDSAdapter()
-        assert adapter.get_label_column() == "attack_type"
+        assert adapter.get_label_column() == "Attack type"
 
-    def test_get_features_returns_list(self):
+    def test_get_features_before_load_returns_empty(self):
         adapter = WSNDSAdapter()
         features = adapter.get_features()
         assert isinstance(features, list)
-        assert len(features) > 0
+        assert len(features) == 0
 
-    def test_attack_types_mapping(self):
+    def test_get_features_after_load(self, tmp_path):
         adapter = WSNDSAdapter()
-        assert adapter.ATTACK_TYPES["Normal"] == 0
-        assert adapter.ATTACK_TYPES["Blackhole"] == 1
+        df = pd.DataFrame({
+            "feature_a": [1.0, 2.0],
+            "feature_b": [3.0, 4.0],
+            "Attack type": ["Normal", "Blackhole"],
+        })
+        csv_path = tmp_path / "test.csv"
+        df.to_csv(csv_path, index=False)
+        adapter.load(str(csv_path))
+        features = adapter.get_features()
+        assert len(features) == 2
+        assert "Attack type" not in features
 
     def test_load_nonexistent_file_raises(self):
         adapter = WSNDSAdapter()
@@ -28,9 +37,11 @@ class TestWSNDSAdapter:
 
     def test_load_csv(self, tmp_path):
         adapter = WSNDSAdapter()
-        features = adapter.get_features()
-        df = pd.DataFrame({f: [1.0, 2.0] for f in features})
-        df[adapter.get_label_column()] = ["Normal", "Blackhole"]
+        df = pd.DataFrame({
+            "feature_a": [1.0, 2.0],
+            "feature_b": [3.0, 4.0],
+            "Attack type": ["Normal", "Blackhole"],
+        })
         csv_path = tmp_path / "test.csv"
         df.to_csv(csv_path, index=False)
 
