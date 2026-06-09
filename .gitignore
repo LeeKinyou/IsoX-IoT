@@ -36,3 +36,11 @@ uv.lock
 # Tests
 .pytest_cache/
 .coverage
+
+.superpowers/
+
+models/
+
+.playwright-mcp/
+
+docs/.superpowers/
