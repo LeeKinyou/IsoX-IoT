@@ -55,7 +55,10 @@ def init_engine() -> SimulationEngine:
 # ── Header ──
 
 def render_header() -> None:
-    st.markdown(f"## {glass_icon('shield', 24)} 态势感知系统", unsafe_allow_html=True)
+    st.markdown(
+        f'<div style="text-align:center"><h2>{glass_icon("shield", 24)} 态势感知系统</h2></div>',
+        unsafe_allow_html=True,
+    )
     st.caption("Device → MQTT → Edge(Isolation Forest) → MQTT → Cloud(XGBoost)")
 
 

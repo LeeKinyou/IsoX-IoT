@@ -265,7 +265,9 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
         margin: 0 0 1rem 0 !important;
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
+        text-align: center;
     }}
 
     .glass-card h3 svg {{
