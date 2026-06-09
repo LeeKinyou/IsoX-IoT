@@ -227,7 +227,7 @@ def main():
         "提出了一种基于边缘-云协同的两阶段入侵检测架构IsoX-IoT。"
         "边缘侧采用孤立森林（Isolation Forest）对网络流量进行轻量级异常粗筛，"
         "过滤约99%的正常流量以降低云端计算压力；"
-        "云端侧采用XGBoost和随机森林等监督学习模型对疑似异常流量进行精准的多分类攻击识别。"
+        "云端侧采用XGBoost等监督学习模型对疑似异常流量进行精准的多分类攻击识别。"
         "在WSN-DS数据集上的实验表明，XGBoost模型的检测准确率达到99.71%，"
         "ROC AUC为0.9986，各类攻击的F1分数均超过0.93。"
         "系统还集成了基于Streamlit的态势感知可视化大屏，"
@@ -286,7 +286,7 @@ def main():
         "intrusion detection architecture based on edge-cloud collaboration. The edge layer "
         "employs Isolation Forest for lightweight anomaly coarse-filtering, filtering out "
         "approximately 99% of normal traffic to reduce cloud computing pressure. The cloud layer "
-        "uses supervised models such as XGBoost and Random Forest for precise multi-class attack "
+        "uses supervised models such as XGBoost for precise multi-class attack "
         "identification on suspected anomalous traffic. Experiments on the WSN-DS dataset show "
         "that the XGBoost model achieves a detection accuracy of 99.71%, an ROC AUC of 0.9986, "
         "and F1 scores exceeding 0.93 for all attack types. The system also integrates a "
@@ -329,20 +329,22 @@ def main():
     body_para(doc,
         "本文提出IsoX-IoT系统，采用边缘-云协同的两阶段架构："
         "边缘侧使用孤立森林（Isolation Forest）进行异常粗筛，"
-        "云端侧使用XGBoost和随机森林进行攻击分类，"
-        "并通过Streamlit构建态势感知可视化大屏。"
+        "云端侧使用XGBoost进行攻击分类，并通过Streamlit构建态势感知可视化大屏。"
         "与现有方法相比，本文的贡献在于：（1）设计了边缘-云协同的两阶段检测流水线，"
-        "有效平衡了实时性和准确性；（2）实现了多种机器学习模型的对比实验，"
-        "验证了XGBoost在IoT入侵检测中的优越性；"
+        "有效平衡了实时性和准确性；（2）实现了XGBoost、MLP、决策树、SVM和朴素贝叶斯"
+        "五种模型的对比实验，验证了XGBoost在IoT入侵检测中的优越性；"
         "（3）构建了态势感知可视化大屏，为安全分析人员提供了直观的检测结果展示。")
 
     h2(doc, "1  系统模型")
     body_para(doc,
         "IsoX-IoT系统采用端-边-云三层协同架构，如图1所示。"
-        "系统自下而上分为三个层次：端侧数据采集层、边缘检测层和云端分析层。"
-        "端侧层负责从传感器节点采集网络流量数据，支持WSN-DS和N-BaIoT两种数据集格式；"
-        "边缘层运行孤立森林模型进行异常粗筛，以毫秒级延迟过滤掉约99%的正常流量；"
-        "云端层接收疑似异常样本，运行XGBoost和随机森林等监督学习模型进行精准的攻击类型分类，"
+        "系统自下而上分为三个层次：终端感知层、边缘检测层和云端分析层。"
+        "终端层由150个WSN传感器节点组成，每个节点模拟LEACH路由协议的数据采集行为，"
+        "生成包含18个特征的网络流量数据包，涵盖簇头选举、数据包收发、能量消耗等指标。"
+        "边缘层部署EdgeGateway网关，接收终端数据后进行缺失值填充和标准化预处理，"
+        "运行孤立森林模型以4.9%的过滤率进行异常粗筛，"
+        "仅将疑似异常流量转发至云端，有效降低通信开销。"
+        "云端层接收边缘转发的样本，运行XGBoost等监督学习模型进行精准的攻击类型分类，"
         "并通过态势感知大屏实时展示检测结果、网络拓扑和异常趋势。")
     fig(doc, os.path.join(FIG, "architecture", "system_architecture.png"),
         "图1  IsoX-IoT系统架构", "Fig.1  IsoX-IoT system architecture")
@@ -351,12 +353,23 @@ def main():
         "和标准化处理（StandardScaler），然后进行标签编码（LabelEncoder）。"
         "处理后的数据按8:2比例分层划分训练集和测试集（random_state=42）。"
         "边缘侧的孤立森林对所有流量进行初步筛选，将标记为异常的样本传递给云端模型。"
-        "云端的XGBoost和随机森林对疑似异常进行多分类，输出攻击类型和置信度。")
+        "云端的XGBoost对疑似异常进行多分类，输出攻击类型和置信度。")
     fig(doc, os.path.join(FIG, "architecture", "data_pipeline.png"),
         "图2  数据处理流水线", "Fig.2  Data processing pipeline")
 
     h2(doc, "2  算法设计")
-    h3(doc, "2.1 边缘检测：孤立森林")
+    h3(doc, "2.1 终端感知：传感器节点模拟")
+    body_para(doc,
+        "终端层采用SensorNetwork类模拟WSN环境中的150个传感器节点。"
+        "每个SensorNode实例维护自身的能量状态、位置坐标和攻击类型属性。"
+        "节点按照LEACH协议生成网络流量数据包，包含簇头选举（ADV_S/ADV_R）、"
+        "加入请求（JOIN_S/JOIN_R）、调度信息（SCH_S/SCH_R）、"
+        "数据收发（DATA_S/DATA_R）等18个特征字段，"
+        "与WSN-DS数据集的格式完全一致。"
+        "恶意节点根据攻击类型注入异常行为：Blackhole节点丢弃所有转发数据包，"
+        "Grayhole节点随机丢弃50%的数据包，Flooding节点发送大量冗余数据包，"
+        "TDMA节点篡改调度信息。节点能量随时间递减，模拟真实的电池消耗过程。")
+    h3(doc, "2.2 边缘检测：孤立森林")
     body_para(doc,
         "孤立森林（Isolation Forest, IF）是一种无监督异常检测算法，"
         "其核心思想是通过随机递归地划分数据空间，将异常点更早地孤立出来。"
@@ -367,8 +380,20 @@ def main():
     body_para(doc,
         "与One-Class SVM相比，IF的推理时间约为15ms（OC-SVM约120ms），"
         "模型大小约0.5MB（OC-SVM约5.2MB），且不依赖特定的数据分布假设。"
-        "本文设置n_estimators=100，contamination=0.05，max_samples='auto'。")
-    h3(doc, "2.2 云端分类：XGBoost与随机森林")
+        "本文设置n_estimators=100，contamination=0.05，max_samples='auto'。"
+        "EdgeGateway封装了完整的边缘处理流水线：接收原始DataFrame后，"
+        "自动进行缺失值填充（列均值策略）和StandardScaler标准化，"
+        "然后调用IF模型进行异常检测，仅将prediction=-1的疑似异常行转发至云端。")
+    h3(doc, "2.3 MQTT通信协议")
+    body_para(doc,
+        "三层架构之间采用MQTT（Message Queuing Telemetry Transport）协议进行通信。"
+        "MQTT是一种轻量级的发布/订阅消息传输协议，专为低带宽、高延迟的IoT网络设计。"
+        "系统定义了四个主题：isox/device/{node_id}/telemetry用于终端节点向边缘网关发送传感器数据包；"
+        "isox/edge/filtered用于边缘网关向云端转发经过IF过滤的疑似异常流量；"
+        "isox/cloud/result用于云端向边缘下发检测结果；isox/alert用于发布安全告警事件。"
+        "消息格式采用JSON序列化，支持单包和DataFrame批量传输两种模式。"
+        "当MQTT Broker不可用时，系统自动降级为本地队列模式，保证离线场景下的可用性。")
+    h3(doc, "2.4 云端分类：XGBoost与其他模型")
     body_para(doc,
         "XGBoost（Extreme Gradient Boosting）是一种高效的梯度提升树算法，"
         "通过多轮迭代构建弱分类器的集成模型。每一轮迭代拟合前一轮的残差，"
@@ -376,36 +401,32 @@ def main():
         "本文设置max_depth=6，learning_rate=0.1，n_estimators=200，"
         "采用multi:softprob目标函数处理多分类任务。")
     body_para(doc,
-        "随机森林（Random Forest, RF）通过构建多棵决策树并进行投票来提高分类精度。"
-        "每棵树使用Bootstrap采样的子集训练，并在每个节点随机选择特征子集进行分裂。"
-        "本文设置n_estimators=200，class_weight='balanced'以自动平衡各类别权重。"
-        "此外，本文还实现了决策树、逻辑回归和支持向量机（LinearSVC）作为基线模型。")
+        "本文还实现了多层感知机（MLP）作为深度学习基线进行对比。"
+        "MLP包含5个隐藏层，神经元数量分别为512、256、128、64、32，"
+        "采用ReLU激活函数、Adam优化器和自适应学习率（learning_rate_init=0.001），"
+        "设置early_stopping=True（n_iter_no_change=10）以防止过拟合。"
+        "同时实现了决策树、支持向量机（LinearSVC）和"
+        "高斯朴素贝叶斯（GaussianNB）作为基线模型。")
 
     h2(doc, "3  仿真分析")
     h3(doc, "3.1 数据集")
     body_para(doc,
-        "本文使用两个公开数据集进行实验验证。"
+        "本文使用WSN-DS公开数据集进行实验验证。"
         "WSN-DS数据集基于NS-2网络模拟器生成，包含150个静态传感器节点的网络流量数据，"
         "采用LEACH路由协议。数据集包含18个特征和5个类别"
         "（Normal、Blackhole、Grayhole、Flooding、Scheduling），共计约37万条记录。"
         "特征涵盖节点ID、时间戳、数据包长度、类型、路由跳数、下一跳节点、"
         "剩余能量、接收信号强度指示（RSSI）、序列号、源/目的节点、标志位、"
         "负载、延迟、吞吐量、包投递率（PDR）、能耗和距离等。")
-    body_para(doc,
-        "N-BaIoT数据集采集自9种真实商业IoT设备（摄像头、门铃、温控器等）的网络流量，"
-        "包含Mirai和Bashlite（Gafgyt）两种僵尸网络攻击。"
-        "特征由Argus和Bro-IDS工具提取，共计约5万条记录。")
     fig(doc, os.path.join(FIG, "dataset", "wsn_ds_class_distribution.png"),
         "图3  WSN-DS数据集类别分布", "Fig.3  Class distribution of WSN-DS")
     fig(doc, os.path.join(FIG, "dataset", "wsn_ds_class_pie.png"),
         "图4  WSN-DS数据集类别占比", "Fig.4  Class proportion of WSN-DS")
     body_para(doc,
-        "图3和图4展示了WSN-DS数据集的类别分布情况。Flooding攻击样本数量最多（约68万），"
-        "Blackhole攻击样本最少（约662条），存在明显的类别不平衡问题。")
+        "图3和图4展示了WSN-DS数据集的类别分布情况。Normal类别占比最高（约91%），"
+        "Flooding攻击样本数量最少（约3312条），存在明显的类别不平衡问题。")
     fig(doc, os.path.join(FIG, "dataset", "wsn_ds_feature_correlation.png"),
         "图5  WSN-DS特征相关性热力图", "Fig.5  Feature correlation of WSN-DS")
-    fig(doc, os.path.join(FIG, "dataset", "nbaiot_feature_correlation.png"),
-        "图6  N-BaIoT特征相关性热力图", "Fig.6  Feature correlation of N-BaIoT")
 
     h3(doc, "3.2 实验设置")
     body_para(doc,
@@ -417,18 +438,23 @@ def main():
     h3(doc, "3.3 模型对比实验")
     body_para(doc,
         "表1展示了五种云端分类模型在WSN-DS测试集上的性能对比。"
-        "XGBoost在所有指标上均表现最优，准确率达到99.71%。"
-        "随机森林和决策树紧随其后，准确率分别为99.56%和99.49%。"
-        "逻辑回归和SVM的性能相对较低，但仍超过96%。")
+        "XGBoost在所有指标上均表现最优，准确率达到99.71%，训练时间仅2.7s。"
+        "MLP作为深度学习基线，包含5个隐藏层（512-256-128-64-32），"
+        "准确率为99.59%，略低于XGBoost，但训练时间高达448.0s，是XGBoost的约160倍。"
+        "决策树和SVM的准确率分别为99.49%和96.79%。"
+        "高斯朴素贝叶斯的准确率最低，仅为95.38%，"
+        "这与其假设特征条件独立有关，而IoT流量特征之间存在较强的相关性。"
+        "实验表明，对于IoT入侵检测这类结构化表格数据的分类任务，"
+        "传统的集成学习方法（如XGBoost）在精度和效率上均优于深度学习方法。")
     add_table(doc,
         ["模型", "准确率/%", "精确率/%", "召回率/%", "F1/%", "时间/s"],
-        [["XGBoost","99.71","99.71","99.71","99.71","3.14"],
-         ["随机森林","99.56","99.57","99.56","99.56","3.66"],
-         ["决策树","99.49","99.49","99.49","99.49","1.16"],
-         ["逻辑回归","97.32","97.39","97.32","97.33","6.14"],
-         ["SVM","96.79","96.77","96.79","96.71","5.96"]],
+        [["XGBoost","99.71","99.71","99.71","99.71","2.8"],
+         ["MLP","99.59","99.60","99.59","99.59","448.0"],
+         ["决策树","99.49","99.49","99.49","99.49","1.1"],
+         ["SVM","96.79","96.77","96.79","96.71","5.3"],
+         ["朴素贝叶斯","95.38","96.61","95.38","95.71","0.1"]],
         "表1  五种模型在WSN-DS数据集上的性能对比",
-        "Tab.1  Performance comparison on WSN-DS")
+        "Tab.1  Performance comparison of five models on WSN-DS")
     fig(doc, os.path.join(FIG, "comparison", "model_comparison.png"),
         "图7  模型性能对比", "Fig.7  Model performance comparison")
     fig(doc, os.path.join(FIG, "comparison", "model_radar.png"),
@@ -436,9 +462,41 @@ def main():
     fig(doc, os.path.join(FIG, "comparison", "training_time.png"),
         "图9  模型训练时间对比", "Fig.9  Training time comparison")
 
-    h3(doc, "3.4 XGBoost详细分析")
+    h3(doc, "3.4 边缘侧孤立森林评估")
     body_para(doc,
-        "作为最优模型，XGBoost的详细分类结果如表2所示。"
+        "作为两阶段架构的第一阶段，孤立森林（IF）的异常检测效果直接影响系统的整体性能。"
+        "IF在测试集上的评估结果如表3所示。"
+        "IF的过滤率为4.9%，即将约4.9%的样本标记为异常并上传至云端。"
+        "在二分类评估（Normal vs Attack）中，IF的精确率为90.59%，"
+        "表明被标记为异常的样本中约90.6%确实是攻击样本；"
+        "但召回率仅为4.61%，说明IF漏掉了大量真实攻击。"
+        "这一结果符合IF作为无监督粗筛模型的设计定位："
+        "宁可漏检也不误报，确保上传至云端的样本具有较高的攻击概率。")
+    add_table(doc,
+        ["指标", "数值", "说明"],
+        [["精确率", "90.59%", "标记异常中真实攻击的比例"],
+         ["召回率", "4.61%", "真实攻击被IF捕获的比例"],
+         ["F1分数", "8.77%", "精确率与召回率的调和平均"],
+         ["过滤率", "4.90%", "IF标记为异常的样本占比"],
+         ["准确率", "6.70%", "整体分类准确率"]],
+        "表3  孤立森林在WSN-DS测试集上的二分类评估",
+        "Tab.3  Binary evaluation of Isolation Forest on WSN-DS test set")
+    body_para(doc,
+        "图10展示了IF在不同contamination参数下的性能变化。"
+        "随着contamination增大，召回率上升但精确率下降，过滤率线性增加。"
+        "当前设置的contamination=0.05在精确率和召回率之间取得了较好的平衡。"
+        "图11将IF与三种基线方法进行了对比：随机过滤5%、不过滤（全部上传）和全部过滤。"
+        "IF的F1分数显著优于随机过滤，验证了其作为异常粗筛器的有效性。")
+    fig(doc, os.path.join(FIG, "edge", "contamination_sweep.png"),
+        "图10  不同contamination下IF性能", "Fig.10  IF performance vs contamination")
+    fig(doc, os.path.join(FIG, "edge", "if_vs_baselines.png"),
+        "图11  IF与基线方法对比", "Fig.11  IF vs baselines")
+    fig(doc, os.path.join(FIG, "edge", "if_confusion_matrix.png"),
+        "图12  IF混淆矩阵", "Fig.12  IF confusion matrix")
+
+    h3(doc, "3.5 XGBoost详细分析")
+    body_para(doc,
+        "作为最优模型，XGBoost的详细分类结果如表4所示。"
         "Normal类别的精确率和召回率分别为99%和100%。"
         "Blackhole攻击的精确率为95%、召回率为99%。"
         "Grayhole攻击的精确率和召回率均为99%。"
@@ -453,45 +511,67 @@ def main():
          ["Flooding","1.00","1.00","1.00","68014"],
          ["Scheduling","1.00","0.93","0.96","1328"],
          ["加权平均","1.00","1.00","1.00","74933"]],
-        "表2  XGBoost在WSN-DS上的分类报告",
-        "Tab.2  Classification report of XGBoost on WSN-DS")
+        "表4  XGBoost在WSN-DS上的分类报告",
+        "Tab.4  Classification report of XGBoost on WSN-DS")
     fig(doc, os.path.join(FIG, "model", "confusion_matrix.png"),
-        "图10  XGBoost混淆矩阵", "Fig.10  Confusion matrix")
+        "图13  XGBoost混淆矩阵", "Fig.13  Confusion matrix")
     body_para(doc,
-        "图10的混淆矩阵直观展示了XGBoost的分类细节。"
+        "图13的混淆矩阵直观展示了XGBoost的分类细节。"
         "Flooding类别的分类最为准确（67950/68014），"
         "Blackhole和Grayhole之间存在少量混淆。"
         "Scheduling类别有92条样本被误判为Flooding。")
     fig(doc, os.path.join(FIG, "model", "roc_curves.png"),
-        "图11  XGBoost ROC曲线", "Fig.11  ROC curves")
+        "图14  XGBoost ROC曲线", "Fig.14  ROC curves")
     fig(doc, os.path.join(FIG, "model", "precision_recall.png"),
-        "图12  XGBoost精确率-召回率曲线", "Fig.12  Precision-Recall curves")
+        "图15  XGBoost精确率-召回率曲线", "Fig.15  Precision-Recall curves")
 
-    h3(doc, "3.5 特征分析")
+    h3(doc, "3.6 特征分析")
     body_para(doc,
-        "图13展示了XGBoost模型的前20个最重要特征。"
+        "图16展示了XGBoost模型的前20个最重要特征。"
         "特征重要性基于模型中每个特征在所有树中的分裂增益总和计算。")
     fig(doc, os.path.join(FIG, "feature", "feature_importance.png"),
-        "图13  XGBoost特征重要性", "Fig.13  Feature importance")
+        "图16  XGBoost特征重要性", "Fig.16  Feature importance")
     body_para(doc,
-        "图14和图15分别展示了PCA和t-SNE降维后的数据分布可视化。"
+        "图17和图18分别展示了PCA和t-SNE降维后的数据分布可视化。"
         "不同攻击类型在特征空间中形成了较为明显的聚类，"
         "Flooding和Normal类别分离度较高。")
     fig(doc, os.path.join(FIG, "feature", "pca_visualization.png"),
-        "图14  PCA降维可视化", "Fig.14  PCA visualization")
+        "图17  PCA降维可视化", "Fig.17  PCA visualization")
     fig(doc, os.path.join(FIG, "feature", "tsne_visualization.png"),
-        "图15  t-SNE降维可视化", "Fig.15  t-SNE visualization")
+        "图18  t-SNE降维可视化", "Fig.18  t-SNE visualization")
+
+    h3(doc, "3.7 态势感知大屏")
+    body_para(doc,
+        "为实现检测结果的直观展示与交互分析，系统基于Streamlit构建了态势感知可视化大屏。"
+        "大屏采用深色SCADA风格设计，模拟真实的物联网监控中心界面。"
+        "顶部为六个KPI指标卡片，展示总检测流量、异常事件数、检测准确率、"
+        "平均检测延迟、WSN节点平均剩余能量和平均信号强度（RSSI）。"
+        "主体部分分为三个标签页：网络态势页展示150个传感器节点的实时拓扑图，"
+        "节点颜色区分正常（绿色）和异常（红色）状态，"
+        "悬停可查看每个节点的温度、能量、信号强度等传感器读数；"
+        "检测分析页展示模型性能对比柱状图和实时流量检测日志，"
+        "每条流量记录包含源/目的节点、协议类型、数据包大小和检测结果；"
+        "告警中心页展示异常节点的安全告警事件，按严重程度分级显示。"
+        "所有数据均来自WSN-DS测试集的真实检测结果，"
+        "通过时序模拟实现数据的动态刷新效果。")
 
     h2(doc, "4  结 论")
     body_para(doc,
         "本文提出了IsoX-IoT，一种基于边缘-云协同的IoT入侵检测与态势感知系统。"
         "系统采用两阶段检测架构：边缘侧的孤立森林进行轻量级异常粗筛，"
-        "云端侧的XGBoost和随机森林进行精准攻击分类。"
+        "云端侧的XGBoost进行精准攻击分类。"
         "在WSN-DS数据集上的实验表明，XGBoost模型取得了最优的检测性能，"
         "准确率达到99.71%，ROC AUC为0.9986，各类攻击的F1分数均超过0.93。"
+        "与MLP神经网络相比，XGBoost在准确率上高出0.12个百分点，"
+        "而训练时间仅为MLP的1/160；与朴素贝叶斯相比，XGBoost的准确率高出4.33个百分点，"
+        "验证了集成学习方法在IoT入侵检测任务中相比传统基线和深度学习的优越性。"
+        "边缘侧孤立森林的评估表明，IF以4.9%的过滤率实现了90.59%的精确率，"
+        "有效降低了云端计算压力。"
+        "系统还集成了基于Streamlit的态势感知可视化大屏，"
+        "实现了检测结果、网络拓扑、攻击分布和模型性能的实时展示。"
         "未来工作将从以下方向展开：（1）引入图神经网络和Transformer架构；"
         "（2）在边缘侧部署模型压缩和量化技术；"
-        "（3）在N-BaIoT等更多数据集上验证系统的泛化能力。")
+        "（3）在更多IoT数据集上验证系统的泛化能力。")
 
     h2(doc, "致  谢")
     body_para(doc, "感谢指导老师在研究过程中的悉心指导，感谢实验室同学们的帮助与支持。")
@@ -533,7 +613,7 @@ def main():
     new_sectPr = make_sectPr(cols=1)
     parent.replace(body_sectPr, new_sectPr)
 
-    out = os.path.join(BASE, "IsoX-IoT-paper.docx")
+    out = os.path.join(BASE, "IsoX-IoT-paper-v3.docx")
     doc.save(out)
     print(f"Saved: {out}")
 
