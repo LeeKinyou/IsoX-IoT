@@ -42,5 +42,3 @@ uv.lock
 models/
 
 .playwright-mcp/
-
-docs/.superpowers/
