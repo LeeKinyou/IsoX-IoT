@@ -13,7 +13,7 @@ import streamlit as st
 
 from isox_iot.dashboard.glass import (
     C_GREEN, C_ORANGE, C_PRIMARY, C_RED, C_TEXT,
-    inject_glass_css, plotly_layout,
+    glass_icon, inject_glass_css, plotly_layout,
 )
 from isox_iot.dashboard.simulation import SimulationEngine, SimulationState
 
@@ -22,14 +22,14 @@ from isox_iot.dashboard.simulation import SimulationEngine, SimulationState
 
 def render_sidebar() -> None:
     with st.sidebar:
-        st.markdown("""
+        st.markdown(f"""
         <div class="sidebar-logo">
-            <h2>IsoX-IoT</h2>
+            <h2>{glass_icon("shield", 20)} IsoX-IoT</h2>
             <p>IoT Intrusion Detection System</p>
         </div>
         """, unsafe_allow_html=True)
-        st.page_link("app.py", label="态势感知", icon="🛡️")
-        st.page_link("pages/1_📊_数据统计分析.py", label="数据统计分析", icon="📊")
+        st.page_link("app.py", label="态势感知", icon=":material/shield:")
+        st.page_link("pages/1_📊_数据统计分析.py", label="数据统计分析", icon=":material/bar_chart:")
 
 
 # ── Engine ──
@@ -55,7 +55,7 @@ def init_engine() -> SimulationEngine:
 # ── Header ──
 
 def render_header() -> None:
-    st.markdown("## 🛡️ 态势感知系统")
+    st.markdown(f"## {glass_icon('shield', 24)} 态势感知系统")
     st.caption("Device → MQTT → Edge(Isolation Forest) → MQTT → Cloud(XGBoost)")
 
 
@@ -119,15 +119,15 @@ def render_mqtt_log(state: SimulationState) -> None:
         st.info("尚未运行仿真，点击「运行一轮」开始")
         return
 
-    src_icon = {"device": "📡", "edge": "🔍", "cloud": "☁️"}
+    src_icon = {"device": "radio", "edge": "scan-eye", "cloud": "cloud"}
     src_color = {"device": C_GREEN, "edge": C_ORANGE, "cloud": C_PRIMARY}
 
     for msg in state.mqtt_log[-20:]:
-        icon = src_icon.get(msg.source, "❓")
+        icon_name = src_icon.get(msg.source, "activity")
         color = src_color.get(msg.source, C_TEXT)
         arrow = "→" if msg.direction == "PUB" else "←"
         st.markdown(
-            f"{icon} `{msg.source.upper()}` {arrow} `{msg.topic}` "
+            f"{glass_icon(icon_name, 14, color)} `{msg.source.upper()}` {arrow} `{msg.topic}` "
             f"[{msg.size_bytes}B] — **{msg.summary}**"
         )
 
@@ -185,9 +185,9 @@ def render_cloud_results(state: SimulationState) -> None:
 
     for r in state.cloud_results:
         correct = r["prediction"] == r["true_label"]
-        icon = "✓" if correct else "✗"
+        icon_html = glass_icon("check", 14, C_GREEN) if correct else glass_icon("x", 14, C_RED)
         st.markdown(
-            f"{icon} **Node {r['node_id']}** | "
+            f"{icon_html} **Node {r['node_id']}** | "
             f"真实: {r['true_label']} → 预测: **{r['prediction']}** | "
             f"置信度: {r['confidence']:.1%}"
         )
@@ -239,7 +239,7 @@ def main() -> None:
     render_header()
 
     # Control bar
-    c1, c2, c3 = st.columns([1, 1, 4])
+    c1, c2, c3, c4 = st.columns([1, 1, 1, 3])
     with c1:
         if st.button("▶ 运行一轮", width="stretch", type="primary"):
             try:
@@ -248,7 +248,8 @@ def main() -> None:
                 st.error(f"仿真错误: {e}")
             st.rerun()
     with c2:
-        n_batch = st.number_input("批量轮次", 1, 20, 5)
+        n_batch = st.number_input("批量轮次", 1, 20, 5, label_visibility="collapsed")
+    with c3:
         if st.button(f"▶ 运行{n_batch}轮", width="stretch"):
             try:
                 for _ in range(n_batch):
@@ -271,23 +272,23 @@ def main() -> None:
     # Three-column grid: MQTT log, topology, cloud results
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.markdown('<div class="glass-card"><h3>📡 MQTT 通信日志</h3>', unsafe_allow_html=True)
+        st.markdown(f'<div class="glass-card"><h3>{glass_icon("radio")} MQTT 通信日志</h3>', unsafe_allow_html=True)
         render_mqtt_log(state)
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
-        st.markdown('<div class="glass-card"><h3>🌐 终端拓扑</h3>', unsafe_allow_html=True)
+        st.markdown(f'<div class="glass-card"><h3>{glass_icon("network")} 终端拓扑</h3>', unsafe_allow_html=True)
         render_topology(state)
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col3:
-        st.markdown('<div class="glass-card"><h3>☁️ 云端检测结果</h3>', unsafe_allow_html=True)
+        st.markdown(f'<div class="glass-card"><h3>{glass_icon("cloud")} 云端检测结果</h3>', unsafe_allow_html=True)
         render_cloud_results(state)
         st.markdown("</div>", unsafe_allow_html=True)
 
     # Stats trend
     with st.container():
-        st.markdown('<div class="glass-card"><h3>📊 累计统计</h3>', unsafe_allow_html=True)
+        st.markdown(f'<div class="glass-card"><h3>{glass_icon("bar-chart-3")} 累计统计</h3>', unsafe_allow_html=True)
         render_stats_trend(engine)
         st.markdown("</div>", unsafe_allow_html=True)
 
