@@ -86,10 +86,41 @@ def inject_glass_css(sidebar_active: str = "dashboard") -> None:
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
     /* ── Reset & Base ── */
-    #MainMenu, header, footer,
-    div[data-testid="stToolbar"],
+    #MainMenu, footer,
     div[data-testid="stDecoration"],
     div[data-testid="stStatusWidget"] {{ display: none !important; }}
+
+    div[data-testid="stToolbar"] {{
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }}
+
+    header {{
+        background: transparent !important;
+        border-bottom: none !important;
+    }}
+
+    /* Sidebar collapse/expand button — always visible */
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarExpandButton"] {{
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 0.7;
+        z-index: 99999;
+        transition: opacity 0.2s ease;
+    }}
+
+    [data-testid="stSidebarCollapseButton"]:hover,
+    [data-testid="stSidebarExpandButton"]:hover {{
+        opacity: 1;
+    }}
+
+    /* Ensure sidebar transition works */
+    [data-testid="stSidebar"][aria-expanded="false"] {{
+        min-width: 0 !important;
+        width: 0 !important;
+    }}
 
     .stApp {{
         background: linear-gradient(135deg, {C_BG_START} 0%, {C_BG_END} 100%);
