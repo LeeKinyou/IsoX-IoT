@@ -17,7 +17,7 @@ from sklearn.manifold import TSNE
 from isox_iot.dashboard.glass import (
     ATTACK_COLORS, C_GREEN, C_ORANGE, C_PRIMARY, C_RED,
     C_TEXT, C_TEXT_DIM, MODEL_COLORS,
-    inject_glass_css, plotly_layout,
+    glass_icon, inject_glass_css, plotly_layout,
 )
 from isox_iot.data.loader import WSNDSAdapter
 
@@ -26,14 +26,14 @@ from isox_iot.data.loader import WSNDSAdapter
 
 def render_sidebar() -> None:
     with st.sidebar:
-        st.markdown("""
+        st.markdown(f"""
         <div class="sidebar-logo">
-            <h2>IsoX-IoT</h2>
+            <h2>{glass_icon("shield", 20)} IsoX-IoT</h2>
             <p>IoT Intrusion Detection System</p>
         </div>
         """, unsafe_allow_html=True)
-        st.page_link("app.py", label="态势感知", icon="🛡️")
-        st.page_link("pages/1_📊_数据统计分析.py", label="数据统计分析", icon="📊")
+        st.page_link("app.py", label="态势感知", icon=":material/shield:")
+        st.page_link("pages/1_📊_数据统计分析.py", label="数据统计分析", icon=":material/bar_chart:")
 
 
 # ── Cached data loading ──
@@ -61,6 +61,40 @@ def load_test_data() -> tuple[np.ndarray, np.ndarray]:
     X_test = np.load("models/X_test.npy")
     y_test = np.load("models/y_test.npy")
     return X_test, y_test
+
+
+# ── Cached expensive computations ──
+
+@st.cache_data
+def compute_predictions() -> tuple[np.ndarray, np.ndarray]:
+    model, _ = load_model()
+    X_test, _ = load_test_data()
+    y_pred = model.predict(X_test)
+    y_proba = model.predict_proba(X_test)
+    return y_pred, y_proba
+
+@st.cache_data
+def compute_pca() -> tuple[np.ndarray, object]:
+    X_test, _ = load_test_data()
+    pca = PCA(n_components=2, random_state=42)
+    X_pca = pca.fit_transform(X_test)
+    return X_pca, pca
+
+@st.cache_data
+def compute_tsne(n_sample: int = 2000) -> tuple[np.ndarray, np.ndarray]:
+    X_test, y_test = load_test_data()
+    rng = np.random.RandomState(42)
+    idx = rng.choice(len(X_test), n_sample, replace=False)
+    X_sub = X_test[idx]
+    y_sub = y_test[idx]
+    tsne = TSNE(n_components=2, random_state=42, perplexity=30)
+    X_tsne = tsne.fit_transform(X_sub)
+    return X_tsne, y_sub
+
+@st.cache_data
+def compute_correlation(features: tuple[str, ...]) -> pd.DataFrame:
+    df, _, _ = load_dataset()
+    return df[list(features)].corr()
 
 
 # ── Dataset ──
@@ -113,7 +147,7 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
 
     # Correlation heatmap
     st.markdown('<div class="glass-card"><h3>特征相关性矩阵</h3>', unsafe_allow_html=True)
-    corr = df[features].corr()
+    corr = compute_correlation(tuple(features))
     fig = go.Figure(data=go.Heatmap(
         z=corr.values, x=corr.columns.tolist(), y=corr.index.tolist(),
         colorscale="Blues", zmid=0,
@@ -147,11 +181,9 @@ def render_dataset(df: pd.DataFrame, features: list[str], label_col: str) -> Non
 # ── Model Evaluation ──
 
 def render_model_eval() -> None:
-    model, preprocessor = load_model()
-    X_test, y_test = load_test_data()
-
-    y_pred = model.predict(X_test)
-    y_proba = model.predict_proba(X_test)
+    _, preprocessor = load_model()
+    _, y_test = load_test_data()
+    y_pred, y_proba = compute_predictions()
     class_names = list(preprocessor.label_encoder.classes_)
 
     from sklearn.metrics import accuracy_score, f1_score
@@ -273,8 +305,8 @@ def render_edge() -> None:
 
 def render_features() -> None:
     model, preprocessor = load_model()
-    X_test, y_test = load_test_data()
-    df, features, label_col = load_dataset()
+    _, y_test = load_test_data()
+    _, features, _ = load_dataset()
 
     importance = model.get_feature_importance(features)
     imp_df = importance.reset_index()
@@ -293,13 +325,13 @@ def render_features() -> None:
     st.plotly_chart(fig, width="stretch")
     st.markdown("</div>", unsafe_allow_html=True)
 
+    class_names = list(preprocessor.label_encoder.classes_)
+
     # PCA + t-SNE
     col1, col2 = st.columns(2)
     with col1:
         st.markdown('<div class="glass-card"><h3>PCA 2D 降维</h3>', unsafe_allow_html=True)
-        pca = PCA(n_components=2, random_state=42)
-        X_pca = pca.fit_transform(X_test)
-        class_names = list(preprocessor.label_encoder.classes_)
+        X_pca, pca = compute_pca()
         labels = [class_names[int(y)] for y in y_test]
 
         fig = go.Figure()
@@ -317,14 +349,7 @@ def render_features() -> None:
 
     with col2:
         st.markdown('<div class="glass-card"><h3>t-SNE 2D 降维</h3>', unsafe_allow_html=True)
-        rng = np.random.RandomState(42)
-        n_sample = min(2000, len(X_test))
-        idx = rng.choice(len(X_test), n_sample, replace=False)
-        X_sub = X_test[idx]
-        y_sub = y_test[idx]
-
-        tsne = TSNE(n_components=2, random_state=42, perplexity=30)
-        X_tsne = tsne.fit_transform(X_sub)
+        X_tsne, y_sub = compute_tsne()
         labels_sub = [class_names[int(y)] for y in y_sub]
 
         fig = go.Figure()
@@ -463,7 +488,7 @@ def main() -> None:
     inject_glass_css(sidebar_active="analysis")
     render_sidebar()
 
-    st.markdown("## 📊 数据统计分析")
+    st.markdown(f"## {glass_icon('bar-chart-3', 24)} 数据统计分析")
     st.caption("WSN-DS 数据集 · XGBoost 模型评估 · 特征工程 · 多模型对比 · 边缘 IF · 系统架构")
 
     try:
@@ -480,8 +505,8 @@ def main() -> None:
         meta = None
 
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-        "📁 数据集分析", "☁️ 云端模型", "🔍 边缘模型",
-        "🧪 特征分析", "⚖️ 模型对比", "🏗️ 系统架构",
+        "数据集分析", "云端模型", "边缘模型",
+        "特征分析", "模型对比", "系统架构",
     ])
 
     with tab1:
