@@ -55,7 +55,7 @@ def init_engine() -> SimulationEngine:
 # ── Header ──
 
 def render_header() -> None:
-    st.markdown(f"## {glass_icon('shield', 24)} 态势感知系统")
+    st.markdown(f"## {glass_icon('shield', 24)} 态势感知系统", unsafe_allow_html=True)
     st.caption("Device → MQTT → Edge(Isolation Forest) → MQTT → Cloud(XGBoost)")
 
 
@@ -128,7 +128,8 @@ def render_mqtt_log(state: SimulationState) -> None:
         arrow = "→" if msg.direction == "PUB" else "←"
         st.markdown(
             f"{glass_icon(icon_name, 14, color)} `{msg.source.upper()}` {arrow} `{msg.topic}` "
-            f"[{msg.size_bytes}B] — **{msg.summary}**"
+            f"[{msg.size_bytes}B] — **{msg.summary}**",
+            unsafe_allow_html=True,
         )
 
 
@@ -189,7 +190,8 @@ def render_cloud_results(state: SimulationState) -> None:
         st.markdown(
             f"{icon_html} **Node {r['node_id']}** | "
             f"真实: {r['true_label']} → 预测: **{r['prediction']}** | "
-            f"置信度: {r['confidence']:.1%}"
+            f"置信度: {r['confidence']:.1%}",
+            unsafe_allow_html=True,
         )
 
 

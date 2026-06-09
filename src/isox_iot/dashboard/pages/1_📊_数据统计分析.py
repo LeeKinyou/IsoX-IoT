@@ -488,7 +488,7 @@ def main() -> None:
     inject_glass_css(sidebar_active="analysis")
     render_sidebar()
 
-    st.markdown(f"## {glass_icon('bar-chart-3', 24)} 数据统计分析")
+    st.markdown(f"## {glass_icon('bar-chart-3', 24)} 数据统计分析", unsafe_allow_html=True)
     st.caption("WSN-DS 数据集 · XGBoost 模型评估 · 特征工程 · 多模型对比 · 边缘 IF · 系统架构")
 
     try:

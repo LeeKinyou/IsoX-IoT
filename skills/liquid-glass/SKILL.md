@@ -508,15 +508,19 @@ def plotly_layout(fig, height=400, title=None):
 
 ## Common Pitfalls
 
-1. **Duplicate SVG `stroke` attributes.** The `glass_icon()` function must use a single conditional `stroke` attribute, not append a second one. SVG parsers silently ignore duplicates — the `color` parameter would never take effect.
+1. **Missing `unsafe_allow_html=True`.** Every `st.markdown()` call containing `glass_icon()` MUST have `unsafe_allow_html=True`. Without it, Streamlit escapes the SVG HTML and renders it as raw text (long `<svg xmlns=...` strings). This is the #1 mistake.
 
-2. **Missing `position: relative` on glass-card.** The `::before` and `::after` pseudo-elements are `position: absolute`. Without a positioned parent, they escape the card boundaries.
+2. **Duplicate SVG `stroke` attributes.** The `glass_icon()` function must use a single conditional `stroke` attribute, not append a second one. SVG parsers silently ignore duplicates — the `color` parameter would never take effect.
+
+3. **Missing `position: relative` on glass-card.** The `::before` and `::after` pseudo-elements are `position: absolute`. Without a positioned parent, they escape the card boundaries.
 
 3. **Forgetting `{{` `}}` in f-strings.** CSS braces must be doubled inside Python f-strings. A single `{` is interpreted as a Python expression.
 
 4. **Using emojis in `st.page_link(icon=...)`.** While emojis work, Material Icons (`:material/...:`) render more consistently and match the clean aesthetic. Reserve emojis for file paths (which are filesystem names, not UI).
 
 5. **Tab labels with icons.** Streamlit tabs don't support HTML/SVG in labels. Strip emojis and use plain text.
+
+6. **`unsafe_allow_html` on multi-line `st.markdown`.** When the `st.markdown()` call spans multiple lines, the `unsafe_allow_html=True` parameter is easy to miss because it's on a different line than the string content. Always verify every `st.markdown()` with `glass_icon()` has it.
 
 ## Extending the Icon Set
 
